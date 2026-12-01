@@ -4,6 +4,7 @@
 {
 	display: inline-flex;
 	column-gap: theme.applySystemToken(measurement-space150);
+	vertical-align: middle;
 
 	&.label-position-above
 	{flex-direction: column}
