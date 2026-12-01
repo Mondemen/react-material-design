@@ -115,7 +115,6 @@
 	/* Text field - Autocomplete, outlined */
 		/* Enabled */
 			/* Container */
-				@include theme.saveComponentToken(outlined-autocomplete-text-field-container-color, color-surface-container-highest);
 				@include theme.saveComponentToken(outlined-autocomplete-text-field-container-shape, shape-corner-extra-small);
 				@include theme.saveComponentValue(outlined-autocomplete-text-field-outline-width, 1px);
 				@include theme.saveComponentToken(outlined-autocomplete-text-field-outline-color, color-outline);
@@ -555,7 +554,6 @@
 	/* Text field - Select, outlined */
 		/* Enabled */
 			/* Container */
-				@include theme.saveComponentToken(outlined-select-text-field-container-color, color-surface-container-highest);
 				@include theme.saveComponentToken(outlined-select-text-field-container-shape, shape-corner-extra-small);
 				@include theme.saveComponentValue(outlined-select-text-field-outline-width, 1px);
 				@include theme.saveComponentToken(outlined-select-text-field-outline-color, color-outline);

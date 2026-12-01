@@ -8,6 +8,7 @@ import classNames from "classnames";
 import { useCallback, useId, useMemo, useRef, useState, type InputHTMLAttributes, type MouseEventHandler } from "react";
 
 import "./style.scss";
+import { useControllableValue } from "@utils/hooks";
 
 export interface TextFieldBaseProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value">
 {
@@ -37,8 +38,7 @@ export default function TextFieldRender(props: TextFieldProps)
 	const ref = useRef<HTMLInputElement>(null);
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
-	const [internalValue, setInternalValue] = useState(externalValue ?? defaultValue ?? "");
-	const value = externalValue ?? internalValue;
+	const [value, setValue] = useControllableValue(externalValue, onValueChange, defaultValue ?? "");
 	const filled = !!value.length || !!props.placeholder;
 	const [focus, setFocus] = useState(false);
 	const [passwordVisibility, setPasswordVisibility] = useState(false);
@@ -58,11 +58,9 @@ export default function TextFieldRender(props: TextFieldProps)
 		}
 		else if (props.maxLength)
 			value = value.slice(0, props.maxLength);
-		if (externalValue === undefined)
-			setInternalValue(value);
+		setValue(value);
 		setError(undefined);
-		onValueChange?.(value);
-	}, [externalValue, isCounter, onValueChange, props.maxLength]);
+	}, [setValue, isCounter, props.maxLength]);
 	const clearValue = useCallback<MouseEventHandler>(event =>
 	{
 		event.preventDefault();
