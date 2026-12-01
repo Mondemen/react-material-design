@@ -12,7 +12,7 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 {
 	icon?: false | "selected" | "all",
 	selected?: boolean,
-	onValueChange?: (checked: boolean) => void,
+	onValueChange?: (selected: boolean) => void,
 }
 
 export default function Switch(props: SwitchProps)
@@ -39,7 +39,7 @@ export default function Switch(props: SwitchProps)
 			{fullLabel && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{fullLabel}</label>}
 			<div
 				className={classNames("container", {selected, disabled: props.disabled})}
-				tabIndex={!props.disabled ? 0 : undefined}
+				tabIndex={!props.disabled ? 0 : -1}
 				onClick={() => inputRef.current?.click()}
 			>
 				<StateLayer ripple={false} disabled={props.disabled}/>
@@ -62,5 +62,5 @@ export default function Switch(props: SwitchProps)
 				</div>
 			</div>
 		</div>
-	)
+	);
 }
