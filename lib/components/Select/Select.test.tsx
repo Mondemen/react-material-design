@@ -60,6 +60,14 @@ function pointerUp(element: HTMLElement)
 	act(() => element.dispatchEvent(new Event("pointerup", {bubbles: true, cancelable: true})));
 }
 
+function pointerDown(element: HTMLElement)
+{
+	const event = new Event("pointerdown", {bubbles: true, cancelable: true});
+
+	act(() => element.dispatchEvent(event));
+	return (event);
+}
+
 function menuItem(container: HTMLElement, label: string)
 {
 	return (Array.from(container.querySelectorAll<HTMLButtonElement>(".MenuItem")).find(item => item.textContent?.includes(label)));
@@ -176,6 +184,68 @@ describe("Select and Option", () =>
 
 		act(() => document.body.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})));
 		expect(field.classList.contains("focus")).toBe(false);
+	});
+
+	it("keeps the menu open while selecting an option after the input blurs", () =>
+	{
+		const onValueChange = vi.fn();
+		const container = render(
+			<Select onValueChange={onValueChange}>
+				<Option value="red" label="Red"/>
+			</Select>
+		);
+		const input = controlInput(container);
+		const option = menuItem(container, "Red")!;
+
+		act(() => input.focus());
+		act(() => option.dispatchEvent(new MouseEvent("mouseover", {bubbles: true})));
+		act(() => option.dispatchEvent(new MouseEvent("mousedown", {bubbles: true, cancelable: true})));
+		act(() => input.blur());
+
+		expect(container.querySelector(".Menu.visible")).not.toBeNull();
+
+		act(() => option.click());
+
+		expect(onValueChange).toHaveBeenCalledWith("red");
+	});
+
+	it("closes the menu when the input loses focus", () =>
+	{
+		const container = render(
+			<Select>
+				<Option value="red" label="Red"/>
+			</Select>
+		);
+		const input = controlInput(container);
+
+		act(() => input.focus());
+		expect(container.querySelector(".Menu.visible")).not.toBeNull();
+
+		act(() => input.blur());
+
+		expect(container.querySelector(".Menu.visible")).toBeNull();
+	});
+
+	it("closes the menu after focus is lost and the pointer leaves it", () =>
+	{
+		const container = render(
+			<Select>
+				<Option value="red" label="Red"/>
+			</Select>
+		);
+		const input = controlInput(container);
+		const option = menuItem(container, "Red")!;
+
+		act(() => input.focus());
+		act(() => option.dispatchEvent(new MouseEvent("mouseover", {bubbles: true})));
+		act(() => input.blur());
+		const menu = container.querySelector(".Menu.visible")!;
+
+		expect(menu.classList.contains("visible")).toBe(true);
+
+		act(() => menu.dispatchEvent(new MouseEvent("mouseout", {bubbles: true, relatedTarget: document.body})));
+
+		expect(menu.classList.contains("visible")).toBe(false);
 	});
 
 	it("selects a single option and calls both value and option callbacks", () =>
@@ -474,10 +544,12 @@ describe("Select and Option", () =>
 		);
 		const dropdown = container.querySelector<HTMLElement>(".dropdown-indicator")!;
 
+		expect(pointerDown(dropdown).defaultPrevented).toBe(true);
 		pointerUp(dropdown);
 		expect(onMenuOpen).toHaveBeenCalledOnce();
 		expect(container.querySelector(".Menu.visible")).not.toBeNull();
 
+		pointerDown(dropdown);
 		pointerUp(dropdown);
 		expect(onMenuClose).toHaveBeenCalledOnce();
 		expect(container.querySelector(".Menu.visible")).toBeNull();

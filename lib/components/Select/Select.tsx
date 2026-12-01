@@ -184,13 +184,11 @@ export default function Select<T extends string | number = string>(props: PropsW
 	}, [setMenuOpen, props.disabled]);
 	const onBlur = useCallback(() =>
 	{
-		if (props.disabled)
-			return;
-		if (lock.current)
+		if (props.disabled || lock.current)
 			return;
 		setFocus(false);
-		// setMenuOpen(false);
-	}, [props.disabled]);
+		setMenuOpen(false);
+	}, [props.disabled, setMenuOpen]);
 
 	const onEntrySelect = useCallback((event: KeyboardEvent<HTMLInputElement>) =>
 	{
@@ -353,6 +351,7 @@ export default function Select<T extends string | number = string>(props: PropsW
 				color="standard"
 				icon={!menuOpen ? "arrow_drop_down" : "arrow_drop_up"}
 				tabIndex={-1}
+				onPointerDown={event => event.preventDefault()}
 				onPointerUp={() =>
 				{
 					if (props.disabled)
@@ -369,7 +368,9 @@ export default function Select<T extends string | number = string>(props: PropsW
 	useWindowEventListener("resize", () => setMobile(isMobile()));
 	useWindowEventListener("mousedown", event =>
 	{
-		if (!ref.current?.contains(event.target as Node))
+		const target = event.target as Node;
+
+		if (!ref.current?.contains(target) && !menuRef.current?.contains(target))
 		{
 			setMenuOpen(false);
 			setFocus(false);
@@ -459,7 +460,15 @@ export default function Select<T extends string | number = string>(props: PropsW
 						ref={menuRef}
 						className={classNames("sub-component", side, {visible: menuOpen})}
 						onMouseEnter={() => {lock.current = true}}
-						onMouseLeave={() => {lock.current = false}}
+						onMouseLeave={() =>
+						{
+							lock.current = false;
+							if (document.activeElement !== inputRef.current)
+							{
+								setFocus(false);
+								setMenuOpen(false);
+							}
+						}}
 					>
 						{filteredOptions?.map((option, index) =>
 						(

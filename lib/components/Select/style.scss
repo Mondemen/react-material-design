@@ -42,9 +42,9 @@
 			display: flex;
 			min-width: 100%;
 			max-width: 100%;
-			padding-inline: 12px;
+			padding-inline: theme.applySystemToken(measurement-space150);
 			align-items: center;
-			gap: 4px;
+			gap: theme.applySystemToken(measurement-space50);
 			box-sizing: border-box;
 
 			&.searchable
@@ -53,21 +53,186 @@
 			{cursor: pointer}
 
 			>.dropdown-indicator
-			{margin-right: -4px}
+			{margin-right: calc(-1 * theme.applySystemToken(measurement-space50))}
 
 			&.FilledField
 			{
+				background-color: theme.applyComponentToken(filled-select-text-field-container-color);
+				border-radius: theme.applyComponentToken(filled-select-text-field-container-shape);
+				--filled-field-border-size: #{theme.applyComponentToken(filled-select-text-field-active-indicator-height)};
+				--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-active-indicator-color)};
+
+				>.label
+				{
+					@include theme.applyComponentTypescaleTokens(filled-select-text-field-label-text);
+					color: theme.applyComponentToken(filled-select-text-field-label-text-color);
+				}
+				&:is(.filled, .focus) >.label
+				{@include theme.typescale-body-small}
+
+				>.control >input
+				{
+					@include theme.applyComponentTypescaleTokens(filled-select-text-field-input-text);
+					color: theme.applyComponentToken(filled-select-text-field-input-text-color);
+
+					&::placeholder
+					{color: inherit}
+				}
+
 				>.control
 				{
-					gap: 4px;
+					gap: theme.applySystemToken(measurement-space50);
 
 					>.Chip, >input
 					{
 						margin-top: 26px;
-						margin-bottom: 8px;
+						margin-bottom: theme.applySystemToken(measurement-space100);
 					}
 					>input
 					{min-height: initial}
+				}
+
+				&:is(:hover, .hovered, .is-hovered):not(.focus, .disabled, .error)
+				{
+					--filled-field-border-size: #{theme.applyComponentToken(filled-select-text-field-hover-active-indicator-height)};
+					--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-hover-active-indicator-color)};
+
+					>.label
+					{color: theme.applyComponentToken(filled-select-text-field-hover-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(filled-select-text-field-hover-input-text-color)}
+				}
+				&.focus:not(.disabled, .error)
+				{
+					--filled-field-border-size: #{theme.applyComponentToken(filled-select-text-field-focus-active-indicator-height)};
+					--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-focus-active-indicator-color)};
+
+					>.label
+					{color: theme.applyComponentToken(filled-select-text-field-focus-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(filled-select-text-field-focus-input-text-color)}
+				}
+				&.disabled
+				{
+					background-color: theme.applyComponentColorOpacityToken(filled-select-text-field-disabled-container, theme.applyComponentToken(filled-select-text-field-disabled-container-color), theme.applyComponentToken(filled-select-text-field-disabled-container-opacity, 1));
+					--filled-field-border-size: #{theme.applyComponentToken(filled-select-text-field-disabled-active-indicator-height)};
+					--filled-field-border-color: #{theme.applyComponentColorOpacityToken(filled-select-text-field-disabled-active-indicator, theme.applyComponentToken(filled-select-text-field-disabled-active-indicator-color), theme.applyComponentToken(filled-select-text-field-disabled-active-indicator-opacity, 1))};
+
+					>.label
+					{color: theme.applyComponentColorOpacityToken(filled-select-text-field-disabled-label-text, theme.applyComponentToken(filled-select-text-field-disabled-label-text-color), theme.applyComponentToken(filled-select-text-field-disabled-label-text-opacity, 1))}
+					>.control >input
+					{color: theme.applyComponentColorOpacityToken(filled-select-text-field-disabled-input-text, theme.applyComponentToken(filled-select-text-field-disabled-input-text-color), theme.applyComponentToken(filled-select-text-field-disabled-input-text-opacity, 1))}
+				}
+				&.error
+				{
+					--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-error-active-indicator-color)};
+
+					>.label
+					{color: theme.applyComponentToken(filled-select-text-field-error-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(filled-select-text-field-error-input-text-color)}
+
+					&.focus
+					{
+						--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-error-focus-active-indicator-color)};
+
+						>.label
+						{color: theme.applyComponentToken(filled-select-text-field-error-focus-label-text-color)}
+						>.control >input
+						{color: theme.applyComponentToken(filled-select-text-field-error-focus-input-text-color)}
+					}
+					&:is(:hover, .hovered, .is-hovered)
+					{
+						--filled-field-border-color: #{theme.applyComponentToken(filled-select-text-field-error-hover-active-indicator-color)};
+
+						>.label
+						{color: theme.applyComponentToken(filled-select-text-field-error-hover-label-text-color)}
+						>.control >input
+						{color: theme.applyComponentToken(filled-select-text-field-error-hover-input-text-color)}
+					}
+				}
+			}
+
+			&.OutlinedField
+			{
+				--outlined-field-border-radius: #{theme.applyComponentToken(outlined-select-text-field-container-shape)};
+				--outlined-field-border-size: #{theme.applyComponentToken(outlined-select-text-field-outline-width)};
+				--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-outline-color)};
+
+				>.label
+				{
+					@include theme.applyComponentTypescaleTokens(outlined-select-text-field-label-text);
+					color: theme.applyComponentToken(outlined-select-text-field-label-text-color);
+				}
+				&:is(.filled, .focus) >.label
+				{@include theme.typescale-body-small}
+
+				>.control >input
+				{
+					@include theme.applyComponentTypescaleTokens(outlined-select-text-field-input-text);
+					color: theme.applyComponentToken(outlined-select-text-field-input-text-color);
+
+					&::placeholder
+					{color: inherit}
+				}
+
+				&:is(:hover, .hovered, .is-hovered):not(.focus, .disabled, .error)
+				{
+					--outlined-field-border-size: #{theme.applyComponentToken(outlined-select-text-field-hover-outline-width)};
+					--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-hover-outline-color)};
+
+					>.label
+					{color: theme.applyComponentToken(outlined-select-text-field-hover-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(outlined-select-text-field-hover-input-text-color)}
+				}
+				&.focus:not(.disabled, .error)
+				{
+					--outlined-field-border-size: #{theme.applyComponentToken(outlined-select-text-field-focus-outline-width)};
+					--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-focus-outline-color)};
+
+					>.label
+					{color: theme.applyComponentToken(outlined-select-text-field-focus-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(outlined-select-text-field-focus-input-text-color)}
+				}
+				&.disabled
+				{
+					--outlined-field-border-size: #{theme.applyComponentToken(outlined-select-text-field-disabled-outline-width)};
+					--outlined-field-border-color: #{theme.applyComponentColorOpacityToken(outlined-select-text-field-disabled-outline, theme.applyComponentToken(outlined-select-text-field-disabled-outline-color), theme.applyComponentToken(outlined-select-text-field-disabled-outline-opacity, 1))};
+
+					>.label
+					{color: theme.applyComponentColorOpacityToken(outlined-select-text-field-disabled-label-text, theme.applyComponentToken(outlined-select-text-field-disabled-label-text-color), theme.applyComponentToken(outlined-select-text-field-disabled-label-text-opacity, 1))}
+					>.control >input
+					{color: theme.applyComponentColorOpacityToken(outlined-select-text-field-disabled-input-text, theme.applyComponentToken(outlined-select-text-field-disabled-input-text-color), theme.applyComponentToken(outlined-select-text-field-disabled-input-text-opacity, 1))}
+				}
+				&.error
+				{
+					--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-error-outline-color)};
+
+					>.label
+					{color: theme.applyComponentToken(outlined-select-text-field-error-label-text-color)}
+					>.control >input
+					{color: theme.applyComponentToken(outlined-select-text-field-error-input-text-color)}
+
+					&.focus
+					{
+						--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-error-focus-outline-color)};
+
+						>.label
+						{color: theme.applyComponentToken(outlined-select-text-field-error-focus-label-text-color)}
+						>.control >input
+						{color: theme.applyComponentToken(outlined-select-text-field-error-focus-input-text-color)}
+					}
+					&:is(:hover, .hovered, .is-hovered)
+					{
+						--outlined-field-border-color: #{theme.applyComponentToken(outlined-select-text-field-error-hover-outline-color)};
+
+						>.label
+						{color: theme.applyComponentToken(outlined-select-text-field-error-hover-label-text-color)}
+						>.control >input
+						{color: theme.applyComponentToken(outlined-select-text-field-error-hover-input-text-color)}
+					}
 				}
 			}
 
@@ -80,7 +245,7 @@
 				align-items: center;
 				align-self: stretch;
 				min-width: 0;
-				padding-inline: 4px;
+				padding-inline: theme.applySystemToken(measurement-space50);
 
 				>input
 				{
@@ -91,13 +256,11 @@
 					width: 0;
 					min-height: 56px;
 					padding: 0px;
-					// padding-left: 12px;
 					background-color: transparent;
 					border: none;
 					outline: none;
 					box-shadow: none;
 					box-sizing: border-box;
-					// cursor: default;
 
 					&::placeholder
 					{
@@ -115,16 +278,56 @@
 
 		>.support
 		{
-			@include theme.typescale-body-large;
-			@include theme.color-on-surface-variant-text;
 			display: flex;
 			width: min-content;
 			min-width: 100%;
 			text-align: left;
-			padding-top: 4px;
-			padding-inline: 16px;
-			gap: 16px;
+			padding-top: theme.applySystemToken(measurement-space50);
+			padding-inline: theme.applySystemToken(measurement-space200);
+			gap: theme.applySystemToken(measurement-space200);
 			box-sizing: border-box;
+		}
+
+		>.Field.FilledField
+		{
+			~.support
+			{
+				@include theme.applyComponentTypescaleTokens(filled-select-text-field-supporting-text);
+				color: theme.applyComponentToken(filled-select-text-field-supporting-text-color);
+			}
+			&:is(:hover, .hovered, .is-hovered) ~.support
+			{color: theme.applyComponentToken(filled-select-text-field-hover-supporting-text-color)}
+			&.focus ~.support
+			{color: theme.applyComponentToken(filled-select-text-field-focus-supporting-text-color)}
+			&.disabled ~.support
+			{color: theme.applyComponentColorOpacityToken(filled-select-text-field-disabled-supporting-text, theme.applyComponentToken(filled-select-text-field-disabled-supporting-text-color), theme.applyComponentToken(filled-select-text-field-disabled-supporting-text-opacity, 1))}
+			&.error ~.support
+			{color: theme.applyComponentToken(filled-select-text-field-error-supporting-text-color)}
+			&.error.focus ~.support
+			{color: theme.applyComponentToken(filled-select-text-field-error-focus-supporting-text-color)}
+			&.error:is(:hover, .hovered, .is-hovered) ~.support
+			{color: theme.applyComponentToken(filled-select-text-field-error-hover-supporting-text-color)}
+		}
+
+		>.Field.OutlinedField
+		{
+			~.support
+			{
+				@include theme.applyComponentTypescaleTokens(outlined-select-text-field-supporting-text);
+				color: theme.applyComponentToken(outlined-select-text-field-supporting-text-color);
+			}
+			&:is(:hover, .hovered, .is-hovered) ~.support
+			{color: theme.applyComponentToken(outlined-select-text-field-hover-supporting-text-color)}
+			&.focus ~.support
+			{color: theme.applyComponentToken(outlined-select-text-field-focus-supporting-text-color)}
+			&.disabled ~.support
+			{color: theme.applyComponentColorOpacityToken(outlined-select-text-field-disabled-supporting-text, theme.applyComponentToken(outlined-select-text-field-disabled-supporting-text-color), theme.applyComponentToken(outlined-select-text-field-disabled-supporting-text-opacity, 1))}
+			&.error ~.support
+			{color: theme.applyComponentToken(outlined-select-text-field-error-supporting-text-color)}
+			&.error.focus ~.support
+			{color: theme.applyComponentToken(outlined-select-text-field-error-focus-supporting-text-color)}
+			&.error:is(:hover, .hovered, .is-hovered) ~.support
+			{color: theme.applyComponentToken(outlined-select-text-field-error-hover-supporting-text-color)}
 		}
 
 		>.Menu
@@ -152,14 +355,4 @@
 		}
 	}
 
-	&.error
-	{
-		// @include theme.on-surface-variant-text;
-		// @include theme.body-small;
-
-		>.container >.support
-		{
-			color: var(--md-sys-color-error);
-		}
-	}
 }
