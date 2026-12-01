@@ -5,6 +5,7 @@ import Icon, { convertIconDefinition } from "@components/Icon/Icon";
 import type { TextFieldBaseProps } from "@components/TextField/TextField";
 import StateLayer from "@misc/StateLayer";
 import { clamp, isBrowser } from "@utils";
+import { useControllableValue } from "@utils/hooks";
 import classNames from "classnames";
 import { useCallback, useId, useMemo, useRef, useState, type ChangeEventHandler, type FocusEventHandler, type KeyboardEventHandler, type ReactEventHandler } from "react";
 import { useWindowEventListener } from "react-dom-event-hooks";
@@ -48,8 +49,7 @@ export default function NumberFieldRender(props: NumberFieldProps)
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
 	const ref = useRef<HTMLInputElement>(null);
-	const [internalValue, setInternalValue] = useState(externalValue?.toString() ?? defaultValue?.toString() ?? "");
-	const value = externalValue?.toString() ?? internalValue;
+	const [value, setValue] = useControllableValue(externalValue?.toString(), useCallback(value => onValueChange?.(parseFloat(value)), [onValueChange]), defaultValue?.toString() ?? "");
 	const [focus, setFocus] = useState(false);
 	const [error, setError] = useState<string>();
 	const [badFormat, setBadFormat] = useState(false);
@@ -67,12 +67,10 @@ export default function NumberFieldRender(props: NumberFieldProps)
 	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
 	const setInputValue = useCallback((value: string) =>
 	{
-		if (externalValue === undefined)
-			setInternalValue(value);
+		setValue(value);
 		setError(undefined);
 		setBadFormat(false);
-			onValueChange?.(parseFloat(value));
-	}, [externalValue, onValueChange]);
+	}, [setValue]);
 	const onChange = useCallback<ChangeEventHandler<HTMLInputElement>>(event =>
 	{
 		setInputValue(event.target.value);
