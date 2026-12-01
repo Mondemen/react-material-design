@@ -6,7 +6,7 @@
 	@include theme.shape-corner-side-extra-small("top");
 
 	--filled-field-border-size: 1px;
-	--filled-field-border-color: var(--md-sys-color-on-surface-variant);
+	--filled-field-border-color: #{theme.applySystemToken(color-on-surface-variant)};
 	overflow: hidden;
 
 	>.label
@@ -61,7 +61,7 @@
 
 	&:is(:hover, .hovered, .is-hovered):not(.focus, .disabled, .error)
 	{
-		--filled-field-border-color: var(--md-sys-color-on-surface);
+		--filled-field-border-color: #{theme.applySystemToken(color-on-surface)};
 		>.label
 		{
 			@include theme.on-surface-text;
@@ -70,7 +70,7 @@
 	&.focus:not(.disabled, .error)
 	{
 		--filled-field-border-size: 3px;
-		--filled-field-border-color: var(--md-sys-color-primary);
+		--filled-field-border-color: #{theme.applySystemToken(color-primary)};
 		>.label
 		{
 			@include theme.primary-text;
@@ -78,23 +78,23 @@
 	}
 	&.disabled
 	{
-		--filled-field-border-color: rgba(from var(--md-sys-color-on-surface) r g b / 12%);
+		--filled-field-border-color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 12%);
 		>.label
 		{
-			color: rgba(from var(--md-sys-color-on-surface) r g b / 38%)
+			color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 38%)
 		}
 	}
 
 	&.error
 	{
-		--outlined-field-border-color: var(--md-sys-color-error);
+		--outlined-field-border-color: #{theme.applySystemToken(color-error)};
 
 		>.label
 		{@include theme.error-text}
 	}
 	&:is(:hover, .hovered, .is-hovered).error
 	{
-		--outlined-field-border-color: var(--md-sys-color-on-error-container);
+		--outlined-field-border-color: #{theme.applySystemToken(color-on-error-container)};
 		>.label
 		{
 			@include theme.on-error-container-text;
@@ -103,7 +103,7 @@
 	&.focus.error
 	{
 		--outlined-field-border-size: 3px;
-		--outlined-field-border-color: var(--md-sys-color-error);
+		--outlined-field-border-color: #{theme.applySystemToken(color-error)};
 		>.label
 		{
 			@include theme.error-text;
