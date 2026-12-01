@@ -1,19 +1,19 @@
 import { useCommonButtonProps } from "@components/Button";
 import { useButtonContext } from "@components/Button/context";
-import { useButtonGroupContext } from "@components/Button/group/render";
-import type { IconButtonProps } from "@components/Button/icon";
+import type { ButtonProps } from "@components/Button/default";
+import { useButtonGroupContext } from "@components/Button/group/ButtonGroup";
 import { type IconDefinition, IconProvider, convertIconDefinition } from "@components/Icon/Icon";
 import Menu from "@components/Menu";
-import FloatingElement from "@components/misc/FloatingElement";
-import Polymorphic from "@components/misc/Polymorphic";
-import StateLayer from "@components/misc/StateLayer";
-import Transitionable from "@components/misc/Transitionable";
+import FloatingElement from "@misc/FloatingElement";
+import Polymorphic from "@misc/Polymorphic";
+import StateLayer from "@misc/StateLayer";
+import Transitionable from "@misc/Transitionable";
 import { useThemeInternal } from "@components/Theme/Theme";
 import Tooltip from "@components/Tooltip";
 import { getComponentSizeName } from "@components/types";
 import type { FlipOptions } from "@hooks/useFloating/types";
 import classNames from "classnames";
-import { type ElementType, useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useConcatElementRef, useElementEventListener, useResizeObserver, useWindowEventListener } from "react-dom-event-hooks";
 
 export const CommonButtonNativeProps =
@@ -26,11 +26,12 @@ export const CommonButtonNativeProps =
 	"selectable",
 	"selected",
 	"onSelected"
-];
+]
 
 const NativeProps: string[] =
 [
 	...CommonButtonNativeProps,
+	"label",
 	"icon",
 	"menuRef",
 	"menuOpenBehavior",
@@ -41,18 +42,18 @@ const NativeProps: string[] =
 	"width"
 ];
 
-export default function IconButtonRender<As extends ElementType = "button">(props: IconButtonProps<As>)
+export default function ButtonRender<As extends React.ElementType = "button">(props: ButtonProps<As>)
 {
-	const {icon: iconProp, menuOpenBehavior = "hover", menuRef: menuRefExternal, menuOpen: menuOpenExternal, onMenuOpen, onMenuClose} = props;
+	const {label: labelProp, icon: iconProp, menuOpenBehavior = "hover", menuRef: menuRefExternal, menuOpen: menuOpenExternal, onMenuOpen, onMenuClose} = props;
 	const {popoversContainer} = useThemeInternal("IconButton");
 	const flipOptions = useMemo<FlipOptions>(() => ({allowedPlacements: ["top-start", "top-end", "bottom-start", "bottom-end"]}), []);
 	const idBase = useId();
 	const id = props.id ?? idBase;
 	const buttonContext = useButtonContext();
 	const groupContext = useButtonGroupContext();
-	const color = props.color ?? buttonContext?.getColor("icon") ?? "filled";
-	const shape = buttonContext?.getShape("icon") ?? props.shape ?? "round";
-	const width = buttonContext?.getWidth("icon") ?? props.width ?? "default";
+	const color = props.color ?? buttonContext?.getColor("default") ?? "filled";
+	const shape = buttonContext?.getShape("default") ?? props.shape ?? "round";
+	const width = `width-${buttonContext?.getWidth("default") ?? props.width ?? "default"}`;
 	const size = getComponentSizeName(groupContext ? groupContext.size : props.size);
 	const [menuOpenInternal, setMenuOpenInternal] = useState(menuOpenExternal ?? false);
 	const menuOpen = menuOpenExternal ?? menuOpenInternal;
@@ -65,7 +66,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else
 			onMenuClose?.();
 	}, [menuOpenExternal, onMenuClose, onMenuOpen]);
-	const openMenu = useElementEventListener(menuOpenBehavior === "click" ? "pointerdown" : "pointerenter", event =>
+	const openMenu = useElementEventListener(menuOpenBehavior === "click" ? "click" : "pointerenter", event =>
 	{
 		if (!props.children || menuOpenBehavior === "manual")
 			return;
@@ -96,7 +97,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 	{
 		const classList : Record<string, any>= {};
 
-		classList["IconButton"] = true;
+		classList["Button"] = true;
 		classList["CommonButton"] = true;
 		classList[color] = true;
 		classList[shape] = true;
@@ -110,7 +111,6 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else if (!groupContext && props.selectable)
 			classList.selected = props.selected ?? selected;
 		return (classList);
-		// @ts-expect-error
 	}, [color, groupContext, id, props.disabled, props.emphasized, props.selectable, props.selected, selected, shape, size, width]);
 	const iconDefinition = useMemo(() =>
 	{
@@ -121,23 +121,33 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else
 			icon = (typeof iconProp === "function") ? (iconProp as () => IconDefinition)() : iconProp;
 		return (icon);
-		// @ts-expect-error
 	}, [groupContext?.selectable, groupContext?.selected, iconProp, id, props.selectable, props.selected, selected]);
 	const icon = useMemo(() => convertIconDefinition(iconDefinition), [iconDefinition]);
+	const label = useMemo(() =>
+	{
+		let label: string | undefined;
+
+		if (props.selectable)
+			label = (typeof labelProp === "function") ? labelProp?.((groupContext?.selectable ? groupContext?.selected.get(id) : props.selected) ?? selected) : labelProp;
+		else
+			label = (typeof labelProp === "function") ? (labelProp as () => string)() : labelProp;
+		return (label);
+	}, [groupContext?.selectable, groupContext?.selected, id, labelProp, props.selectable, props.selected, selected]);
 	const propsObject = useMemo(() =>
 	{
-		const propsExtra = {...props, ...otherProps};
+		const propsExtra: Record<string, any> = {...props, ...otherProps};
 
-		propsExtra.className = classNames(classList, props.className);
+		propsExtra.className = classNames(classList, {icon, label}, props.className);
+		propsExtra["aria-label"] = label;
 		propsExtra.role = "button";
 		if (groupContext)
 			propsExtra.type = "button";
 		delete propsExtra.title;
 		return (propsExtra);
-	}, [classList, groupContext, otherProps, props]);
-	const {saveRef: saveContainerRef} = useResizeObserver(useCallback(entries => entries.forEach(entry => ref.current?.style.setProperty("--md-comp-icon-button-container-width", `${entry.contentRect.width}px`)), [ref]));
+	}, [classList, groupContext, icon, label, otherProps, props]);
+	const {saveRef: saveContainerRef} = useResizeObserver(useCallback(entries => entries.forEach(entry => ref.current?.style.setProperty("--md-comp-button-container-width", `${entry.contentRect.width}px`)), [ref]));
 
-	useWindowEventListener("pointerdown", event =>
+	useWindowEventListener("click", event =>
 	{
 		if (!(event.target instanceof Node))
 			return;
@@ -148,7 +158,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 	return (
 		<div ref={saveRef} className={classNames("ButtonContainer", size)}>
 			<Polymorphic
-				name="IconButton"
+				name="Button"
 				as={props.as}
 				base="button"
 				props={propsObject}
@@ -160,9 +170,11 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 				<IconProvider fill={props.selectable ? classList.selected : true}>
 					<div className="container">
 						<Transitionable value={icon} className="icon"/>
+						<Transitionable value={label} className="label"/>
 					</div>
 					<div ref={saveContainerRef} className="container size-ref">
 						<Transitionable static value={icon} className="icon"/>
+						<Transitionable static value={label} className="label"/>
 					</div>
 				</IconProvider>
 			</Polymorphic>
@@ -176,7 +188,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 						placement="bottom-start"
 						open={menuOpen}
 					>
-						<Menu ref={saveMenuRef} className={classNames("sub-component", {visible: menuOpen})}>
+						<Menu ref={saveMenuRef} density={props.density} className={classNames("sub-component", {visible: menuOpen})}>
 							{props.children}
 						</Menu>
 					</FloatingElement>

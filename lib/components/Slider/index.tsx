@@ -1,1 +1,1 @@
-export {default, type SliderProps} from "./Slider";
+export {default, type SliderProps, type DefaultSliderProps, type RangeSliderProps} from "./Slider";

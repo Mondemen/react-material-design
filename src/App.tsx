@@ -29,6 +29,7 @@ import reactLogo from './assets/react.svg';
 import Container from "../lib/layouts/Container";
 import Accordion from "../lib/layouts/Accordion";
 import Typography from "@components/Typography";
+import Switch from "@components/Switch";
 
 export default function App()
 {
@@ -41,6 +42,9 @@ export default function App()
 	{
 		// console.log("RESIZE DIV");
 	}, []));
+	const [selectedButton, setSelectedButton] = useState(false);
+	const [textValue, setTextValue] = useState("");
+	const [numberValue, setNumberValue] = useState(NaN);
 	const [value, setValue] = useState<(string | number)[]>([]);
 	const [selected, setSelected] = useState<string>();
 	const {saveRef} = useConcatElementRef(elem);
@@ -135,6 +139,28 @@ export default function App()
 						<Accordion title="Test 3" contentPadding>
 							Content 3
 						</Accordion>
+						<Container spacing={1.5}>
+							<Button label={"Button"} selectable selected={selectedButton} onSelected={setSelectedButton}/>
+							<TextField label="TextField label" labelPosition="inline" placeholder="test" shape="outlined" value={textValue} onValueChange={setTextValue}/>
+							<NumberField label="NumberField label" labelPosition="inline" shape="outlined" value={numberValue} onValueChange={setNumberValue}/>
+							<Select
+								// shape="filled"
+								label="Test"
+								labelPosition="inline"
+								multiple
+								clearable
+								required
+							>
+								<Option value="test1"/>
+								<Option value="test2" label={!swap ? "Test 2" : "Swapped Test 2"}/>
+								<Option value="test3"/>
+								<Option value="test4"/>
+								<Option value="test5"/>
+							</Select>
+							<Switch label="Switch label" selected/>
+							<Switch label="Switch label 2"/>
+							<Switch label="Switch label 3" disabled selected/>
+						</Container>
 			 			<Menu>
 			 				<MenuItem text={"Test 1"}/>
 			 				<MenuItem text={"Test 2"}>
@@ -472,11 +498,23 @@ export default function App()
 					<button type="submit">Envoyer</button>
 				</form>
 
-				<Slider stopIndicator/>
-				<Slider stopIndicator size="small"/>
-				<Slider stopIndicator size="medium"/>
-				<Slider stopIndicator size="large"/>
-				<Slider stopIndicator size="extra-large"/>
+				<Container contentPadding spacing={1}>
+					<Slider stopIndicator/>
+					<Slider stopIndicator size="small"/>
+					<Slider stopIndicator size="medium" disabled/>
+					<Slider stopIndicator size="large"/>
+					<Slider stopIndicator size="extra-large" disabled/>
+					<Slider type="centered" stopIndicator/>
+					<Slider type="centered" stopIndicator size="small"/>
+					<Slider type="centered" stopIndicator size="medium"/>
+					<Slider type="centered" stopIndicator size="large"/>
+					<Slider type="centered" stopIndicator size="extra-large"/>
+					<Slider type="range" stopIndicator/>
+					<Slider type="range" stopIndicator size="small"/>
+					<Slider type="range" stopIndicator size="medium"/>
+					<Slider type="range" stopIndicator size="large"/>
+					<Slider type="range" stopIndicator size="extra-large"/>
+				</Container>
 				<Dialog
 					fullscreen
 					buttonLabel="Enregistrer"

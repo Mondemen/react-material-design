@@ -30,6 +30,28 @@
 		>.track, >.side >.track, >.handleContainer >.handle, >.triggerResize
 		{transition: theme.motion-spring-expressive-fast-spatial((inset, width, height, margin))}
 	}
+	&.disabled
+	{
+		cursor: not-allowed;
+
+		>.track.active >.path, >.side >.track.active >.path
+		{
+			background-color: theme.applyComponentToken(slider-disabled-active-track-color);
+			color: theme.applyComponentToken(slider-disabled-active-stop-indicator-container-color);
+			opacity: theme.applyComponentToken(slider-disabled-active-track-opacity);
+		}
+		>.track.inactive >.path, >.side >.track.inactive >.path
+		{
+			background-color: theme.applyComponentToken(slider-disabled-inactive-track-color);
+			color: theme.applyComponentToken(slider-disabled-inactive-stop-indicator-container-color);
+			opacity: theme.applyComponentToken(slider-disabled-inactive-track-opacity);
+		}
+		>.handleContainer >.handle::before
+		{
+			background-color: theme.applyComponentToken(slider-disabled-handle-color);
+			opacity: theme.applyComponentToken(slider-disabled-handle-opacity);
+		}
+	}
 	&.drag
 	{
 		>.track, >.side >.track, >.handleContainer >.handle, >.triggerResize

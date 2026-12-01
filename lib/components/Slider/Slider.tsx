@@ -1,9 +1,10 @@
-import FloatingElement, { type FloatingElementProps } from "@components/misc/FloatingElement";
-import { useThemeInternal } from "@components/Theme/Theme";
-import type { FlipOptions, Side } from "@hooks/useFloating/types";
+import type { SliderHandleName } from "@components/Slider/Handle";
+import SliderHandle from "@components/Slider/Handle";
+import { SliderTrack } from "@components/Slider/Track";
 import { clamp, mapRange } from "@utils";
+import { useControllableValue } from "@utils/hooks";
 import classNames from "classnames";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useConcatElementRef, useDocumentEventListener, useElementEventListener } from "react-dom-event-hooks";
 import { getComponentSizeName } from "../types";
 
@@ -14,14 +15,13 @@ export interface DefaultSliderProps extends React.HTMLAttributes<HTMLDivElement>
 	type?: "standard" | "centered",
 	orientation?: "horizontal" | "vertical",
 	size?: Parameters<typeof getComponentSizeName>[0],
-	inset?: React.ReactNode,
 	valueIndicator?: boolean,
 	stopIndicator?: boolean,
+	disabled?: boolean,
 	min?: number,
 	max?: number,
 	step?: number | "any",
 	value?: number,
-	// disabled?: boolean,
 	onValueChange?: (value: number) => void
 }
 
@@ -37,16 +37,29 @@ export interface RangeSliderProps extends Omit<DefaultSliderProps, "type" | "ori
 
 export type SliderProps = DefaultSliderProps | RangeSliderProps;
 
+type SliderPositionName =
+	| "handle"
+	| "startHandle"
+	| "endHandle"
+	| "startInactiveTrack"
+	| "inactiveTrack"
+	| "activeTrack"
+	| "negativeInactiveTrack"
+	| "negativeActiveTrack"
+	| "positiveActiveTrack"
+	| "positiveInactiveTrack"
+	| "endInactiveTrack";
+
 function listPossibleValues(min: number, max: number, step: number, fromMiddle = false)
 {
-	let result: number[] = [];
+	const result: number[] = [];
 
 	if (fromMiddle)
 	{
-		for (let value = ((min + max) / 2) - step; value > min; value -= step)
+		for (let value = (min + max) / 2 - step; value > min; value -= step)
 			result.unshift(value);
 		result.unshift(min);
-		for (let value = ((min + max) / 2) + step; value < max; value += step)
+		for (let value = (min + max) / 2 + step; value < max; value += step)
 			result.push(value);
 		result.push(max);
 	}
@@ -59,253 +72,294 @@ function listPossibleValues(min: number, max: number, step: number, fromMiddle =
 	return (Array.from(new Set(result)));
 }
 
-function getClosestValue(value: number, list: number[])
+function getDecimalPlaces(value: number)
 {
-	return (list.reduce((previous, current) => Math.abs(current - value) < Math.abs(previous - value) ? current : previous));
+	const [coefficient, exponent = "0"] = value.toString().toLowerCase().split("e");
+	return (Math.max(0, (coefficient.split(".")[1]?.length ?? 0) - Number(exponent)));
 }
 
-export function usePropValue<Value>(prop: Value, updater?: ((value: Value) => void) | undefined): [Value, (value: Value) => void];
-export function usePropValue<Value = undefined>(prop: Value | undefined, updater: ((value: Value) => void) | undefined, defaultValue: NonNullable<Value>): [NonNullable<Value>, (value: Value) => void]
-export function usePropValue<Value>(prop: Value | undefined, updater: ((value: NonNullable<Value>) => void) | undefined, defaultValue?: any): [Value, (value: NonNullable<Value>) => void]
+function getClosestValue(value: number, min: number, max: number, step: number | "any", centered: boolean)
 {
-	const [value, setValue] = useState(defaultValue ?? prop);
-	const update = useCallback<NonNullable<typeof updater>>(value =>
-	{
-		setValue(value);
-		updater?.(value);
-	}, [updater]);
+	const clampedValue = clamp(value, min, max);
 
-	useEffect(() => {setValue(prop)}, [prop]); // eslint-disable-line react-hooks/set-state-in-effect
-	return ([prop ?? value ?? defaultValue, update] as const);
+	if (step === "any")
+		return (clampedValue);
+
+	const anchor = centered ? (min + max) / 2 : min;
+	const precision = Math.min(15, Math.max(getDecimalPlaces(min), getDecimalPlaces(max), getDecimalPlaces(step), getDecimalPlaces(anchor)));
+	const normalize = (candidate: number) => Number(candidate.toFixed(precision));
+	const lower = normalize(anchor + Math.floor((clampedValue - anchor) / step) * step);
+	const upper = normalize(anchor + Math.ceil((clampedValue - anchor) / step) * step);
+	const candidates = [min, max, clamp(lower, min, max), clamp(upper, min, max)];
+
+	if (centered)
+		candidates.push(anchor);
+	candidates.sort((left, right) => left - right);
+	return (candidates.reduce((closest, candidate) =>
+		Math.abs(candidate - clampedValue) < Math.abs(closest - clampedValue) ? candidate : closest
+	));
 }
 
-function isRange(arg: any): arg is RangeSliderProps
+function getPointerValue(event: PointerEvent, rect: DOMRect, orientation: "horizontal" | "vertical", min: number, max: number)
 {
-	return (typeof arg === "object" && arg?.type === "range");
-}
+	const size = orientation === "horizontal" ? rect.width : rect.height;
 
-function ValueIndicator({orientation, value, hover}: {orientation: "horizontal" | "vertical", value: number, hover: boolean})
-{
-	const {popoversContainer} = useThemeInternal("Slider");
-	const [placement, setPlacement] = useState<Side | undefined>();
-	const flipOptions = useMemo<FlipOptions>(() =>
-	{
-		if (orientation === "horizontal")
-			return ({allowedPlacements: ["top", "bottom"]});
-		return ({allowedPlacements: ["left", "right"]});
-	}, [orientation]);
-	const onPlacementChange = useCallback<FloatingElementProps["onPlacementChange"] & {}>((_, side) =>
-	{
-		setPlacement(side as Side);
-	}, []);
+	if (size <= 0)
+		return (undefined);
 
-	return (
-		<>
-			<div className={classNames("value-indicator", placement, {visible: hover})}>{value}</div>
-			<FloatingElement root={popoversContainer} flip={flipOptions} autoUpdate onPlacementChange={onPlacementChange} open={hover}>
-				<div className="SliderValueIndicator">{value}</div>
-			</FloatingElement>
-		</>
-	);
+	const position = orientation === "horizontal"
+		? (event.clientX - rect.left) / rect.width
+		: 1 - (event.clientY - rect.top) / rect.height;
+	return (mapRange(position, 0, 1, min, max));
 }
 
 export default function Slider(props: SliderProps)
 {
-	const {type = "standard", size, min = type === "centered" ? -100 : 0, max = 100, step = 1} = props;
+	const type = props.type ?? "standard";
+	const min = props.min ?? (type === "centered" ? -100 : 0);
+	const max = props.max ?? 100;
+	const step = props.step ?? (type === "centered" ? 2 : 1);
+	const rangeProps = props.type === "range" ? props : undefined;
+	const singleProps = props.type !== "range" ? props : undefined;
+	const {size, valueIndicator = true, stopIndicator = false, disabled = false, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rootProps} = props;
 	const orientation = type === "range" ? "horizontal" : (props.orientation ?? "horizontal");
-	const [startValue, setStartValue] = usePropValue(isRange(props) ? props.startValue : props.value, isRange(props) ? props.onStartValueChange : props.onValueChange, type === "centered" ? 0 : min);
-	const [endValue, setEndValue] = usePropValue(isRange(props) ? props.endValue : undefined, isRange(props) ? props.onEndValueChange : undefined, max);
-	const stepList = useMemo(() => (typeof step === "number") ? listPossibleValues(min, max, step, type === "centered") : null, [max, min, step, type]);
-	const closestValue = useCallback((value: number) => stepList ? getClosestValue(value, [...stepList, (min + max) / 2]) : value, [max, min, stepList]);
-	const finalStartValue = useMemo(() => step === "any" ? parseFloat(closestValue(startValue).toFixed(2)) : closestValue(startValue) , [closestValue, startValue, step]);
-	const finalEndValue = useMemo(() => step === "any" ? parseFloat(closestValue(endValue).toFixed(2)) : closestValue(endValue), [closestValue, endValue, step]);
-	const startPercent = useMemo(() => mapRange(finalStartValue, min, max, 0, 100) , [finalStartValue, max, min]);
-	const endPercent = useMemo(() => mapRange(finalEndValue, min, max, 0, 100), [finalEndValue, max, min]);
+	const [startValue, setStartValue] = useControllableValue(rangeProps?.startValue ?? singleProps?.value, rangeProps ? rangeProps.onStartValueChange : singleProps?.onValueChange, type === "centered" ? 0 : min);
+	const [endValue, setEndValue] = useControllableValue(rangeProps?.endValue, rangeProps?.onEndValueChange, max);
+	const stepList = useMemo(() => typeof step === "number" && stopIndicator ? listPossibleValues(min, max, step, type === "centered") : null, [max, min, step, stopIndicator, type]);
+	const closestValue = useCallback((value: number) => getClosestValue(value, min, max, step, type === "centered"), [max, min, step, type]);
+	const snappedEndValue = closestValue(endValue);
+	const finalEndValue = step === "any" ? Number(snappedEndValue.toFixed(2)) : snappedEndValue;
+	const snappedStartValue = closestValue(startValue);
+	const finalStartValue = type === "range" ? clamp(step === "any" ? Number(snappedStartValue.toFixed(2)) : snappedStartValue, min, finalEndValue) : step === "any" ? Number(snappedStartValue.toFixed(2)) : snappedStartValue;
+	const startPercent = mapRange(finalStartValue, min, max, 0, 100);
+	const endPercent = mapRange(finalEndValue, min, max, 0, 100);
 	const [hover, setHover] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
-	const activeHandle = useRef<"start" | "end">(null);
-	const [focusHandle, setFocusHandle] = useState<"start" | "end" | null>(null);
-
-	const getElementPosition = useCallback((name: string) =>
+	const activeHandle = useRef<SliderHandleName | null>(null);
+	const [focusHandle, setFocusHandle] = useState<SliderHandleName | null>(null);
+	const positions: Record<SliderPositionName, string> =
 	{
-		switch (name)
-		{
-			case "handle":
-			case "startHandle":
-			case "startInactiveTrack":
-				return ((startPercent) + "%");
-			case "endHandle":
-				return ((endPercent) + "%");
-			case "inactiveTrack":
-				return ((100 - startPercent) + "%");
-			case "activeTrack":
-				return ((type === "standard" ? startPercent : type === "range" ? Math.abs(endPercent - startPercent) : 0) + "%");
-			case "negativeInactiveTrack":
-				return ((clamp(startPercent, 0, 50) * 2) + "%");
-			case "negativeActiveTrack":
-				return (((50 - clamp(startPercent, 0, 50)) * 2) + "%");
-			case "positiveActiveTrack":
-				return (((clamp(startPercent, 50, 100) - 50) * 2) + "%");
-			case "positiveInactiveTrack":
-				return (((100 - clamp(startPercent, 50, 100)) * 2) + "%");
-			case "endInactiveTrack":
-				return ((100 - endPercent) + "%");
-		}
-		return ("0%");
-	}, [endPercent, startPercent, type]);
+		handle: `${startPercent}%`,
+		startHandle: `${startPercent}%`,
+		endHandle: `${endPercent}%`,
+		startInactiveTrack: `${startPercent}%`,
+		inactiveTrack: `${100 - startPercent}%`,
+		activeTrack: `${type === "standard" ? startPercent : type === "range" ? Math.abs(endPercent - startPercent) : 0}%`,
+		negativeInactiveTrack: `${clamp(startPercent, 0, 50) * 2}%`,
+		negativeActiveTrack: `${(50 - clamp(startPercent, 0, 50)) * 2}%`,
+		positiveActiveTrack: `${(clamp(startPercent, 50, 100) - 50) * 2}%`,
+		positiveInactiveTrack: `${(100 - clamp(startPercent, 50, 100)) * 2}%`,
+		endInactiveTrack: `${100 - endPercent}%`
+	};
+	let sliderContent: ReactNode;
 
 	const onPointerMove = useCallback((event: PointerEvent, drag = true) =>
 	{
-		let value: number;
-		let coords: DOMRect;
-
-		event.preventDefault();
-		if (event.currentTarget instanceof Element)
-			event.currentTarget.setPointerCapture(event.pointerId);
-		if (!ref.current || !activeHandle.current)
+		if (!ref.current || !activeHandle.current || disabled)
 			return;
+		event.preventDefault();
 		if (drag)
 			ref.current.classList.add("drag");
-		coords = ref.current.getBoundingClientRect();
-		if (orientation === "horizontal")
-			value = closestValue(mapRange(event.pageX - coords.x, 0, coords.width, min, max));
-		else if (orientation === "vertical")
-			value = closestValue(mapRange(event.pageY - coords.y, coords.height, 0, min, max));
-		else
+
+		const value = getPointerValue(event, ref.current.getBoundingClientRect(), orientation, min, max);
+		if (value === undefined)
 			return;
-		if (type === "standard" || type === "centered")
-			setStartValue(value);
-		else if (type === "range")
-		{
-			if (activeHandle.current === "start")
-				setStartValue(clamp(value, min, endValue));
-			else if (activeHandle.current === "end")
-				setEndValue(clamp(value, startValue, max));
-		}
-	}, [closestValue, endValue, max, min, orientation, setEndValue, setStartValue, startValue, type]);
+		const nextValue = closestValue(value);
+
+		if (type !== "range")
+			setStartValue(nextValue);
+		else if (activeHandle.current === "start")
+			setStartValue(clamp(nextValue, min, finalEndValue));
+		else
+			setEndValue(clamp(nextValue, finalStartValue, max));
+	}, [closestValue, disabled, finalEndValue, finalStartValue, max, min, orientation, setEndValue, setStartValue, type]);
 
 	const onPointerDown = useCallback((event: PointerEvent) =>
 	{
-		let coords: DOMRect;
-		let startDistance: number, endDistance: number;
-		let clickValue: number;
+		const rect = ref.current?.getBoundingClientRect();
+		let pointerValue: number | undefined;
 
-		if (!ref.current)
+		if (!ref.current || !rect || disabled || event.button === 2)
 			return;
 		event.stopPropagation();
 		event.preventDefault();
-		if (event.button === 2)
-			return;
-		coords = ref.current.getBoundingClientRect();
-		if (type === "standard" || type === "centered")
+		if (type !== "range")
 			activeHandle.current = "start";
-		else if (type === "range")
+		else
 		{
-			activeHandle.current = "start";
-			if (orientation === "horizontal")
-				clickValue = closestValue(mapRange(event.pageX - coords.x, 0, coords.width, min, max));
-			else if (orientation === "vertical")
-				clickValue = 100 - closestValue(mapRange(event.pageY - coords.y, 0, coords.height, min, max));
-			else
+			pointerValue = getPointerValue(event, rect, orientation, min, max);
+			if (pointerValue === undefined)
 				return;
-			startDistance = Math.abs(clickValue - startValue);
-			endDistance = Math.abs(clickValue - endValue);
-			if (startDistance < endDistance)
-				activeHandle.current = "start";
-			else
-				activeHandle.current = "end";
+			activeHandle.current = Math.abs(pointerValue - finalStartValue) <= Math.abs(pointerValue - finalEndValue) ? "start" : "end";
 		}
+		if (event.currentTarget instanceof Element && typeof event.currentTarget.setPointerCapture === "function")
+			event.currentTarget.setPointerCapture(event.pointerId);
 		setFocusHandle(activeHandle.current);
 		onPointerMove(event, false);
-	}, [closestValue, endValue, max, min, onPointerMove, orientation, startValue, type]);
+	}, [disabled, finalEndValue, finalStartValue, max, min, onPointerMove, orientation, type]);
+
 	const onPointerUp = useCallback(() =>
 	{
 		ref.current?.classList.remove("drag");
 		activeHandle.current = null;
-		setFocusHandle(activeHandle.current);
+		setFocusHandle(null);
 	}, []);
 
-	const onPointerClick = useCallback((event: PointerEvent) =>
+	const onKeyDown = useCallback((handle: SliderHandleName, event: React.KeyboardEvent<HTMLDivElement>) =>
 	{
-		onPointerDown(event);
-		onPointerMove(event);
-		onPointerUp();
-	}, [onPointerDown, onPointerUp, onPointerMove]);
+		const currentValue = handle === "start" ? finalStartValue : finalEndValue;
+		const increment = step === "any" ? (max - min) / 100 : step;
+		const lowerBound = type === "range" && handle === "end" ? finalStartValue : min;
+		const upperBound = type === "range" && handle === "start" ? finalEndValue : max;
+		let nextValue: number;
 
+		if (disabled)
+			return;
+		switch (event.key)
+		{
+			case "ArrowRight":
+			case "ArrowUp":
+				nextValue = currentValue + increment;
+				break;
+			case "ArrowLeft":
+			case "ArrowDown":
+				nextValue = currentValue - increment;
+				break;
+			case "PageUp":
+				nextValue = currentValue + increment * 10;
+				break;
+			case "PageDown":
+				nextValue = currentValue - increment * 10;
+				break;
+			case "Home":
+				nextValue = lowerBound;
+				break;
+			case "End":
+				nextValue = upperBound;
+				break;
+			default:
+				return;
+		}
+		event.preventDefault();
+		nextValue = closestValue(clamp(nextValue, lowerBound, upperBound));
+		if (handle === "start")
+			setStartValue(nextValue);
+		else
+			setEndValue(nextValue);
+	}, [closestValue, disabled, finalEndValue, finalStartValue, max, min, setEndValue, setStartValue, step, type]);
 
-	const mouseClickListener = useElementEventListener("pointerup", onPointerClick);
+	const onMouseEnter = useCallback(() => setHover(true), []);
+	const onMouseLeave = useCallback(() => setHover(false), []);
 	const mouseDownListener = useElementEventListener("pointerdown", onPointerDown);
-	const mouseEnterListener = useElementEventListener("mouseenter", () => setHover(true));
-	const mouseLeaveListener = useElementEventListener("mouseleave", () => setHover(false));
-	const {saveRef} = useConcatElementRef(ref, mouseClickListener, mouseDownListener, mouseEnterListener, mouseLeaveListener);
+	const mouseEnterListener = useElementEventListener("mouseenter", onMouseEnter);
+	const mouseLeaveListener = useElementEventListener("mouseleave", onMouseLeave);
+	const {saveRef} = useConcatElementRef(ref, mouseDownListener, mouseEnterListener, mouseLeaveListener);
 
-	const renderSteps = useCallback((_renderMiddle = true) =>
+	const renderSteps = () =>
 	{
-		if (step === "any" || !props.stopIndicator)
+		if (step === "any" || !stopIndicator)
 		{
 			if (type === "standard")
 				return (<div className="step" style={{"--slider-step-position": "100%"}}/>);
 			return (null);
 		}
-		// .filter(value => minStep <= value && value <= maxStep)
-		return (stepList?.map(step => <div key={step} className="step" style={{"--slider-step-position": `${mapRange(step, min, max, 0, 100)}%`}}/>));
-	}, [max, min, props.stopIndicator, step, stepList, type]);
+		return (stepList?.map(value =>
+			<div key={value} className="step" style={{"--slider-step-position": `${mapRange(value, min, max, 0, 100)}%`}}/>
+		));
+	};
 
-	const renderSliderType = useMemo(() =>
+	const renderHandle = (handle: SliderHandleName) =>
 	{
-		if (type === "standard")
-		{
-			return (
-				<>
-					<div style={{"--slider-track-size": getElementPosition("activeTrack")}} className={classNames("track active", orientation)}><div className="path">{renderSteps()}</div></div>
-					<div style={{"--slider-track-size": getElementPosition("inactiveTrack")}} className={classNames("track inactive", orientation)}><div className="path">{renderSteps()}</div></div>
-					{/* <div className={classNames("handleContainer", orientation, {focus: focusHandle === "start"})}><div style={{"--slider-handle-position": getElementPosition("handle")}} tabIndex={0} className="handle"><OverlayElement><div className="valueIndicator">{finalStartValue}</div></OverlayElement></div></div> */}
-					<div className={classNames("handleContainer", orientation, {focus: focusHandle === "start"})}><div style={{"--slider-handle-position": getElementPosition("handle")}} tabIndex={0} className="handle">
-						<ValueIndicator orientation={orientation} value={finalStartValue} hover={hover || focusHandle === "start"}/>
-					</div></div>
-				</>
-			);
-		}
-		else if (type === "centered")
-		{
-			return (
-				<>
-					<div className="negative side">
-						<div style={{"--slider-track-size": getElementPosition("negativeInactiveTrack")}} className={classNames("track inactive negative", orientation, {negativeValue: startValue <= (min + max) / 2})}><div className="path">{renderSteps(false)}</div></div>
-						<div style={{"--slider-track-size": getElementPosition("negativeActiveTrack")}} className={classNames("track active negative", orientation, {negativeValue: startValue <= (min + max) / 2})}><div className="path">{renderSteps(false)}</div></div>
-					</div>
-					<div className="positive side">
-						<div style={{"--slider-track-size": getElementPosition("positiveActiveTrack")}} className={classNames("track active positive", orientation, {positiveValue: startValue >= (min + max) / 2})}><div className="path">{renderSteps(false)}</div></div>
-						<div style={{"--slider-track-size": getElementPosition("positiveInactiveTrack")}} className={classNames("track inactive positive", orientation, {positiveValue: startValue >= (min + max) / 2})}><div className="path">{renderSteps(false)}</div></div>
-					</div>
-					<div className={classNames("handleContainer", orientation, {focus: focusHandle === "start"})}><div style={{"--slider-handle-position": getElementPosition("handle")}} tabIndex={0} className="handle">
-						<ValueIndicator orientation={orientation} value={finalStartValue} hover={hover || focusHandle === "start"}/>
-					</div></div>
-					<div className="triggerResize" style={{"--slider-trigger-resize": getElementPosition("handle")}}/>
-				</>
-			);
-		}
+		const isStart = handle === "start";
+		const value = isStart ? finalStartValue : finalEndValue;
+		const handleMin = type === "range" && !isStart ? startValue : min;
+		const handleMax = type === "range" && isStart ? endValue : max;
+		const label = type === "range" && ariaLabel ? `${ariaLabel} ${isStart ? "start" : "end"}` : ariaLabel;
+
 		return (
+			<SliderHandle
+				key={handle}
+				position={positions[isStart ? (type === "range" ? "startHandle" : "handle") : "endHandle"]}
+				orientation={orientation}
+				value={value}
+				min={handleMin}
+				max={handleMax}
+				handle={handle}
+				focused={focusHandle === handle}
+				hover={hover}
+				valueIndicator={valueIndicator}
+				disabled={disabled}
+				ariaLabel={label}
+				ariaLabelledBy={ariaLabelledBy}
+				ariaDescribedBy={ariaDescribedBy}
+				onKeyDown={event => onKeyDown(handle, event)}
+				onFocus={() => setFocusHandle(handle)}
+				onBlur={() => setFocusHandle(null)}
+			/>
+		);
+	};
+
+	if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min)
+		throw new RangeError("Slider requires finite min and max values with min < max.");
+	if (step !== "any" && (!Number.isFinite(step) || step <= 0))
+		throw new RangeError("Slider step must be a positive finite number or \"any\".");
+	if ((rangeProps?.startValue !== undefined && !Number.isFinite(rangeProps.startValue)) || (rangeProps?.endValue !== undefined && !Number.isFinite(rangeProps.endValue)) || (singleProps?.value !== undefined && !Number.isFinite(singleProps.value)))
+		throw new RangeError("Slider values must be finite numbers.");
+	if (type === "standard")
+	{
+		sliderContent = (
 			<>
-				<div style={{"--slider-track-size": getElementPosition("startInactiveTrack")}} className={classNames("track inactive start", orientation)}><div className="path">{renderSteps()}</div></div>
-				<div style={{"--slider-track-size": getElementPosition("activeTrack")}} className={classNames("track active", orientation)}><div className="path">{renderSteps()}</div></div>
-				<div style={{"--slider-track-size": getElementPosition("endInactiveTrack")}} className={classNames("track inactive end", orientation)}><div className="path">{renderSteps()}</div></div>
-				<div className={classNames("handleContainer", orientation, {focus: focusHandle === "start"})}><div style={{"--slider-handle-position": getElementPosition("startHandle")}} tabIndex={0} className="handle">
-					<ValueIndicator orientation={orientation} value={finalStartValue} hover={hover || focusHandle === "start"}/>
-				</div></div>
-				<div className={classNames("handleContainer", orientation, {focus: focusHandle === "end"})}><div style={{"--slider-handle-position": getElementPosition("endHandle")}} tabIndex={0} className="handle end">
-					<ValueIndicator orientation={orientation} value={finalEndValue} hover={hover || focusHandle === "end"}/>
-				</div></div>
+				<SliderTrack position={positions.activeTrack} orientation={orientation} className="active">{renderSteps()}</SliderTrack>
+				<SliderTrack position={positions.inactiveTrack} orientation={orientation} className="inactive">{renderSteps()}</SliderTrack>
+				{renderHandle("start")}
 			</>
 		);
-	}, [finalEndValue, finalStartValue, focusHandle, getElementPosition, hover, max, min, orientation, renderSteps, startValue, type]);
+	}
+	else if (type === "centered")
+	{
+		sliderContent = (
+			<>
+				<div className="negative side">
+					<SliderTrack position={positions.negativeInactiveTrack} orientation={orientation} className={classNames("inactive negative", {negativeValue: finalStartValue <= (min + max) / 2})}>{renderSteps()}</SliderTrack>
+					<SliderTrack position={positions.negativeActiveTrack} orientation={orientation} className={classNames("active negative", {negativeValue: finalStartValue <= (min + max) / 2})}>{renderSteps()}</SliderTrack>
+				</div>
+				<div className="positive side">
+					<SliderTrack position={positions.positiveActiveTrack} orientation={orientation} className={classNames("active positive", {positiveValue: finalStartValue >= (min + max) / 2})}>{renderSteps()}</SliderTrack>
+					<SliderTrack position={positions.positiveInactiveTrack} orientation={orientation} className={classNames("inactive positive", {positiveValue: finalStartValue >= (min + max) / 2})}>{renderSteps()}</SliderTrack>
+				</div>
+				{renderHandle("start")}
+				<div className="triggerResize" style={{"--slider-trigger-resize": positions.handle}}/>
+			</>
+		);
+	}
+	else
+	{
+		sliderContent = (
+			<>
+				<SliderTrack position={positions.startInactiveTrack} orientation={orientation} className="inactive start">{renderSteps()}</SliderTrack>
+				<SliderTrack position={positions.activeTrack} orientation={orientation} className="active">{renderSteps()}</SliderTrack>
+				<SliderTrack position={positions.endInactiveTrack} orientation={orientation} className="inactive end">{renderSteps()}</SliderTrack>
+				{renderHandle("start")}
+				{renderHandle("end")}
+			</>
+		);
+	}
 
 	useDocumentEventListener("pointerup", onPointerUp);
+	useDocumentEventListener("pointercancel", onPointerUp);
 	useDocumentEventListener("pointermove", onPointerMove);
 
 	return (
-		<div ref={saveRef} className={classNames("Slider", type, orientation, getComponentSizeName(size, "extra-small"))}>
-			{renderSliderType}
+		<div
+			{...rootProps}
+			ref={saveRef}
+			className={classNames("Slider", type, orientation, getComponentSizeName(size, "extra-small"), className, {disabled})}
+			role="group"
+			aria-label={ariaLabel}
+			aria-labelledby={ariaLabelledBy}
+			aria-disabled={disabled || undefined}
+		>
+			{sliderContent}
 		</div>
-	)
+	);
 }

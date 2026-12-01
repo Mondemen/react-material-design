@@ -53,7 +53,7 @@ export default function Transitionable(props: TransitionableProps)
 	return (
 		<div {...otherProps} ref={ref} className={classNames("Transitionable", {static: isStatic}, props.className)}>
 			<span ref={saveRef} className="value">{currentValue}</span>
-			<span ref={previousValueRef} className="previous-value">{previousValue}</span>
+			<span ref={previousValueRef} className="value previous">{previousValue}</span>
 		</div>
 	);
 }

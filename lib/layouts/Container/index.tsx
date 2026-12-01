@@ -1,10 +1,11 @@
 import classNames from "classnames";
 import type { Property } from "csstype";
 import type { PropsWithChildren } from "react";
+import type { LayoutPadding } from "../types";
 
 import "./style.scss";
 
-export interface ContainerProps
+export interface ContainerProps extends LayoutPadding
 {
 	orientation?: "horizontal" | "vertical",
 	reverse?: boolean
@@ -17,10 +18,12 @@ export interface ContainerProps
 export default function Container(props: PropsWithChildren<ContainerProps>)
 {
 	const {orientation = "vertical", justifyContent = "start", alignItems = "stretch", spacing = 0} = props;
+	const inlineContentPadding = props.inlineContentPadding ?? props.contentPadding ?? false;
+	const blockContentPadding = props.blockContentPadding ?? props.contentPadding ?? false;
 
 	return (
 		<div
-			className={classNames("Container", orientation, {reverse: props.reverse}, props.className)}
+			className={classNames("Container", orientation, {reverse: props.reverse, "inline-padding": inlineContentPadding, "block-padding": blockContentPadding}, props.className)}
 			style={{justifyContent, alignItems, "--container-spacing": spacing}}
 		>
 			{props.children}

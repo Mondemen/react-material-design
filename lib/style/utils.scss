@@ -106,5 +106,23 @@
 		"FILL" var(--md-comp-#{$component-token}-fill),
 		"HEXP" var(--md-comp-#{$component-token}-hexp);
 }
+@mixin applySystemTypescaleTokens($system-token)
+{
+	font-family: var(--md-sys-typescale-#{$system-token}-font);
+	font-weight: var(--md-sys-typescale-#{$system-token}-weight);
+	font-size: var(--md-sys-typescale-#{$system-token}-size);
+	letter-spacing: var(--md-sys-typescale-#{$system-token}-tracking);
+	line-height: var(--md-sys-typescale-#{$system-token}-line-height);
+	font-variation-settings:
+		"wght" var(--md-sys-typescale-#{$system-token}-wght),
+		"GRAD" var(--md-sys-typescale-#{$system-token}-grad),
+		"wdth" var(--md-sys-typescale-#{$system-token}-wdth),
+		"ROND" var(--md-sys-typescale-#{$system-token}-rond),
+		"opsz" var(--md-sys-typescale-#{$system-token}-opsz),
+		"CRSV" var(--md-sys-typescale-#{$system-token}-crsv),
+		"slnt" var(--md-sys-typescale-#{$system-token}-slnt),
+		"FILL" var(--md-sys-typescale-#{$system-token}-fill),
+		"HEXP" var(--md-sys-typescale-#{$system-token}-hexp);
+}
 @function applyMotionSpringTokens($component-token, $properties, $delay: "", $fill-mode: "")
 {@return motions.combine-transitions($properties, var(--md-comp-#{$component-token}-duration), var(--md-comp-#{$component-token}-easing), $delay, $fill-mode);}
