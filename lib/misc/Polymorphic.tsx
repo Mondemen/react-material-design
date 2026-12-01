@@ -1,16 +1,16 @@
-import React, { useCallback, useMemo, type ComponentPropsWithoutRef, type ElementType } from "react";
-import type { DefaultThemeComponentType } from "../Theme/types";
 import { useThemeInternal } from "@components/Theme/Theme";
+import type { DefaultThemeComponentType } from "@components/Theme/types";
+import { useCallback, useMemo, type ComponentProps, type ComponentPropsWithoutRef, type ElementType, type JSX, type PropsWithChildren, type ReactNode, type Ref, type RefCallback } from "react";
 
 export type PolymorphicComponent<Name extends string, As extends ElementType | undefined, Default extends ElementType, Props = {}> =
 (
-	/*if*/ NonNullable<As> extends (props: any) => React.ReactNode | Promise<React.ReactNode> ?
+	/*if*/ NonNullable<As> extends (props: any) => ReactNode | Promise<ReactNode> ?
 		Omit<ComponentPropsWithoutRef<NonNullable<As>>, keyof Props>
-	/*else if*/ : NonNullable<As> extends keyof React.JSX.IntrinsicElements ?
+	/*else if*/ : NonNullable<As> extends keyof JSX.IntrinsicElements ?
 		Omit<ComponentPropsWithoutRef<NonNullable<As>>, keyof Props>
 	/*else*/ :
 		Omit<ComponentPropsWithoutRef<DefaultThemeComponentType<Name, Default>>, keyof Props>
-) & {as?: As} & React.PropsWithChildren<Props>;
+) & {as?: As} & PropsWithChildren<Props>;
 
 // export const usePolymorphicIsToApply = (props: Record<PropertyKey, any>, exclude: PropertyKey[]) => useMemo(() => Object.keys(props).some(prop => !exclude.includes(prop) && !HtmlProps.includes(prop)), [exclude, props]);
 // export const useAnchorIsToApply = (props: Record<PropertyKey, any>) => useMemo(() => Object.keys(props).some(prop => AnchorProps.includes(prop)), [props]);
@@ -24,17 +24,17 @@ export interface PolymorphicProps
 	// default: ElementType,
 	// isDefault: boolean,
 	// extraProps?: Record<PropertyKey, any>,
-	ref?: React.Ref<HTMLElement>,
+	ref?: Ref<HTMLElement>,
 	excludePropsName: string[],
 	disabled?: boolean
 }
 
-export default function Polymorphic(props: React.PropsWithChildren<PolymorphicProps>)
+export default function Polymorphic(props: PropsWithChildren<PolymorphicProps>)
 {
 	const {base: Base = "div"} = props;
 	const excludePropsName = useMemo(() => ["as", "children", "orderedCollectionName", ...props.excludePropsName], [props.excludePropsName]);
 	const ContextType = useThemeInternal()?.config.componentTypes?.[props.name];
-	const ref = useCallback<React.RefCallback<HTMLElement>>(ref =>
+	const ref = useCallback<RefCallback<HTMLElement>>(ref =>
 	{
 		const refObject = props.ref;
 
@@ -49,7 +49,7 @@ export default function Polymorphic(props: React.PropsWithChildren<PolymorphicPr
 	// const isPolymorphicIsToApply = usePolymorphicIsToApply(props.props, excludePropsName);
 	const nativeProps = useMemo(() =>
 	{
-		const result: React.ComponentProps<any> = {...props.props};
+		const result: ComponentProps<any> = {...props.props};
 
 		excludePropsName.forEach(prop => delete result[prop])
 		return (result);

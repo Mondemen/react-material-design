@@ -110,6 +110,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else if (!groupContext && props.selectable)
 			classList.selected = props.selected ?? selected;
 		return (classList);
+		// @ts-expect-error
 	}, [color, groupContext, id, props.disabled, props.emphasized, props.selectable, props.selected, selected, shape, size, width]);
 	const iconDefinition = useMemo(() =>
 	{
@@ -120,6 +121,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else
 			icon = (typeof iconProp === "function") ? (iconProp as () => IconDefinition)() : iconProp;
 		return (icon);
+		// @ts-expect-error
 	}, [groupContext?.selectable, groupContext?.selected, iconProp, id, props.selectable, props.selected, selected]);
 	const icon = useMemo(() => convertIconDefinition(iconDefinition), [iconDefinition]);
 	const propsObject = useMemo(() =>

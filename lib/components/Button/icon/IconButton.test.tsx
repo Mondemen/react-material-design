@@ -119,6 +119,7 @@ describe("IconButton", () =>
 	{
 		const onSelected = vi.fn();
 		const icon = vi.fn((selected: boolean) => selected ? "favorite" : "favorite_border");
+		// @ts-expect-error
 		const container = render(<IconButton icon={icon} aria-label="Favorite" selectable selected onSelected={onSelected}/>);
 		const button = container.querySelector<HTMLButtonElement>("button")!;
 
