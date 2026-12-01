@@ -17,7 +17,7 @@
 	width: var(--md-comp-transitionable-width);
 	height: var(--md-comp-transitionable-height);
 
-	&:has(>.value:empty)
+	&:has(>.value:not(.previous):empty)
 	{
 		width: 0px;
 		height: 0px;
@@ -27,13 +27,13 @@
 	{
 		transition: theme.motion-spring-expressive-fast-spatial((width, height, margin, padding));
 
-		>.value.transition
+		>.value:not(.previous).transition
 		{animation: theme.motion-spring-expressive-fast-effects(transitionable-fade-in, forwards)}
-		>.previous-value.transition
+		>.value.previous.transition
 		{animation: theme.motion-spring-expressive-fast-effects(transitionable-fade-out, forwards)}
 	}
 
-	&, >.value, >.previous-value
+	&, >.value
 	{
 		display: flex;
 		align-items: center;
@@ -41,7 +41,7 @@
 		text-wrap: nowrap;
 	}
 
-	>.previous-value
+	>.value.previous
 	{
 		position: absolute;
 		inset: 0;

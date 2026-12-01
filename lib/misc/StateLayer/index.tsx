@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import { useElementEventListener, useElementRef, type UseElementEventListenerCallback } from "react-dom-event-hooks";
 
 import "./style.scss";
@@ -14,6 +14,9 @@ enum RippleState
 export interface StateLayerProps
 {
 	ripple?: boolean,
+	centerRipple?: boolean,
+	initialRippleSize?: number,
+	clickRef?: RefObject<HTMLElement | null> | ((ref: HTMLElement) => HTMLElement | null | undefined),
 	dragged?: boolean,
 	disabled?: boolean,
 	subLayer?: boolean
@@ -21,7 +24,7 @@ export interface StateLayerProps
 
 export default function StateLayer(props: StateLayerProps)
 {
-	const {ripple: isRipple} = props;
+	const {ripple: isRipple, clickRef} = props;
 	const ripplesRef = useRef<HTMLDivElement>(null);
 	const startRipple = useCallback((event: MouseEvent) =>
 	{
@@ -37,13 +40,21 @@ export default function StateLayer(props: StateLayerProps)
 		container = ripplesRef.current;
 		containerRect = container?.getBoundingClientRect();
 		ripple = document.createElement("span");
-		diameter = Math.max(containerRect?.width ?? 0, containerRect?.height ?? 0);
+		diameter = props.initialRippleSize ?? Math.max(containerRect?.width ?? 0, containerRect?.height ?? 0);
 		radius = diameter / 2;
 		if (!container || !containerRect)
 			return (ripple.remove());
 		ripple.style.width = ripple.style.height = `${diameter}px`;
-		ripple.style.left = `${event.clientX - containerRect.left - radius}px`;
-		ripple.style.top = `${event.clientY - containerRect.top - radius}px`;
+		if (props.centerRipple)
+		{
+			ripple.style.left = `${(containerRect.width - diameter) / 2}px`;
+			ripple.style.top = `${(containerRect.height - diameter) / 2}px`;
+		}
+		else
+		{
+			ripple.style.left = `${event.clientX - containerRect.left - radius}px`;
+			ripple.style.top = `${event.clientY - containerRect.top - radius}px`;
+		}
 		ripple.classList.add("ripple", "start");
 		ripple.dataset.state = RippleState.Started;
 		ripple.addEventListener("animationend", event =>
@@ -59,7 +70,7 @@ export default function StateLayer(props: StateLayerProps)
 				ripple.dataset.state = RippleState.Waiting;
 		});
 		container.appendChild(ripple);
-	}, [isRipple, props.subLayer]);
+	}, [isRipple, props.subLayer, props.centerRipple, props.initialRippleSize]);
 	const endRipple = useCallback(() =>
 	{
 		const container = ripplesRef.current;
@@ -103,10 +114,11 @@ export default function StateLayer(props: StateLayerProps)
 	const mouseLeaveListener = useElementEventListener("mouseleave", endRipple);
 	const {saveRef} = useElementRef<HTMLElement>(useCallback(ref =>
 	{
-		const cleanupKeyDownListener = keyDownListener.saveRef?.(ref.parentElement);
-		const cleanupMouseDownListener = mouseDownListener.saveRef?.(ref.parentElement);
-		const cleanupMouseUpListener = mouseUpListener.saveRef?.(ref.parentElement);
-		const cleanupMouseLeaveListener = mouseLeaveListener.saveRef?.(ref.parentElement);
+		const eventTarget = (typeof clickRef === "function" ? clickRef(ref) : clickRef?.current) ?? ref.parentElement ?? null;
+		const cleanupKeyDownListener = keyDownListener.saveRef?.(eventTarget);
+		const cleanupMouseDownListener = mouseDownListener.saveRef?.(eventTarget);
+		const cleanupMouseUpListener = mouseUpListener.saveRef?.(eventTarget);
+		const cleanupMouseLeaveListener = mouseLeaveListener.saveRef?.(eventTarget);
 
 		return (() =>
 		{
@@ -114,8 +126,8 @@ export default function StateLayer(props: StateLayerProps)
 			cleanupMouseUpListener?.();
 			cleanupMouseDownListener?.();
 			cleanupKeyDownListener?.();
-		})
-	}, [keyDownListener, mouseDownListener, mouseLeaveListener, mouseUpListener]));
+		});
+	}, [keyDownListener, mouseDownListener, mouseLeaveListener, mouseUpListener, clickRef]));
 
 	return (
 		<div
