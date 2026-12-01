@@ -23,6 +23,9 @@
 		color: theme.applySystemToken(color-on-surface);
 		cursor: pointer;
 
+		&.error
+		{color: theme.applySystemToken(color-error)}
+
 		&:is(.top, .bottom)
 		{
 			display: block;
@@ -45,8 +48,8 @@
 			min-width: 100%;
 			max-width: 100%;
 			align-items: center;
-			gap: 12px;
-			padding-inline: 12px;
+			gap: theme.applySystemToken(measurement-space150);
+			padding-inline: theme.applySystemToken(measurement-space150);
 			box-sizing: border-box;
 		}
 
@@ -54,17 +57,21 @@
 		{
 			&.leadingIcon
 			{
-				--filled-field-label-position-inline-offset: 36px;
+				--filled-field-label-position-inline-offset: calc(#{theme.applyComponentToken(filled-text-field-leading-icon-size)} + #{theme.applySystemToken(measurement-space150)});
 			}
 
-			>.Icon
+			&.leadingIcon >.Icon:first-child:not(.error)
 			{
-				--icon-size: 24px;
-
-				&:not(.error)
-				{@include theme.color-on-surface-variant-text}
+				--icon-size: #{theme.applyComponentToken(filled-text-field-leading-icon-size)};
+				color: theme.applyComponentToken(filled-text-field-leading-icon-color);
+			}
+			&.trailingIcon >.Icon:last-child
+			{
+				--icon-size: #{theme.applyComponentToken(filled-text-field-trailing-icon-size)};
 				&.error
-				{@include theme.color-error-text}
+				{color: theme.applyComponentToken(filled-text-field-error-trailing-icon-color)}
+				&:not(.error)
+				{color: theme.applyComponentToken(filled-text-field-trailing-icon-color)}
 			}
 
 			&.density-0 >.container
@@ -79,7 +86,7 @@
 				display: flex;
 				flex-direction: column;
 				flex: 1 1 fit-content;
-				padding-inline: 4px;
+				padding-inline: theme.applySystemToken(measurement-space50);
 				width: 0;
 				box-sizing: border-box;
 				cursor: text;
@@ -97,21 +104,24 @@
 					display: flex;
 					align-items: center;
 					flex: 1 1 fit-content;
-					gap: 2px;
+					gap: theme.applySystemToken(measurement-space25);
 
 					&.suffix >input
 					{text-align: right}
 
 					>.prefix, >.suffix
 					{
-						@include theme.typescale-body-large;
-						@include theme.color-on-surface-variant-text;
+						@include theme.applyComponentTypescaleTokens(filled-text-field-input-text);
 					}
+					>.prefix
+					{color: theme.applyComponentToken(filled-text-field-input-text-prefix-color)}
+					>.suffix
+					{color: theme.applyComponentToken(filled-text-field-input-text-suffix-color)}
 
 					>input
 					{
-						@include theme.typescale-body-large;
-						@include theme.color-on-surface-text;
+						@include theme.applyComponentTypescaleTokens(filled-text-field-input-text);
+						color: theme.applyComponentToken(filled-text-field-input-text-color);
 						flex: 1;
 						width: 0;
 						height: 100%;
@@ -120,7 +130,7 @@
 						box-sizing: border-box;
 						background: transparent;
 						padding: 0px;
-						caret-color: var(--md-sys-color-primary);
+						caret-color: theme.applyComponentToken(filled-text-field-caret-color);
 						appearance: textfield;
 						-moz-appearance: textfield;
 
@@ -137,20 +147,24 @@
 		{
 			&.leadingIcon
 			{
-				--outlined-field-label-position-inline-offset: 36px;
+				--outlined-field-label-position-inline-offset: calc(#{theme.applyComponentToken(outlined-text-field-leading-icon-size)} + #{theme.applySystemToken(measurement-space150)});
 			}
 
-			>.Icon
+			&.leadingIcon >.Icon:first-child:not(.error)
 			{
-				--icon-size: 24px;
-
-				&:not(.error)
-				{@include theme.color-on-surface-variant-text}
+				--icon-size: #{theme.applyComponentToken(outlined-text-field-leading-icon-size)};
+				color: theme.applyComponentToken(outlined-text-field-leading-icon-color);
+			}
+			&.trailingIcon >.Icon:last-child
+			{
+				--icon-size: #{theme.applyComponentToken(outlined-text-field-trailing-icon-size)};
 				&.error
-				{@include theme.color-error-text}
+				{color: theme.applyComponentToken(outlined-text-field-error-trailing-icon-color)}
+				&:not(.error)
+				{color: theme.applyComponentToken(outlined-text-field-trailing-icon-color)}
 			}
 			>.IconButton
-			{margin-inline: -4px;}
+			{margin-inline: calc(-1 * #{theme.applySystemToken(measurement-space50)});}
 
 			&.density-0 >.content
 			{padding-block: theme.applyComponentToken(outlined-text-field-container-top-space) theme.applyComponentToken(outlined-text-field-container-bottom-space);}
@@ -163,9 +177,9 @@
 			{
 				display: flex;
 				align-items: center;
-				padding-inline: 4px;
+				padding-inline: theme.applySystemToken(measurement-space50);
 				flex: 1 1 fit-content;
-				gap: 2px;
+				gap: theme.applySystemToken(measurement-space25);
 				width: 0;
 				transition: theme.motion-spring-expressive-fast-spatial((padding));
 
@@ -174,14 +188,17 @@
 
 				>.prefix, >.suffix
 				{
-					@include theme.typescale-body-large;
-					@include theme.color-on-surface-variant-text;
+					@include theme.applyComponentTypescaleTokens(outlined-text-field-input-text);
 				}
+				>.prefix
+				{color: theme.applyComponentToken(outlined-text-field-input-text-prefix-color)}
+				>.suffix
+				{color: theme.applyComponentToken(outlined-text-field-input-text-suffix-color)}
 
 				>input
 				{
-					@include theme.typescale-body-large;
-					@include theme.color-on-surface-text;
+					@include theme.applyComponentTypescaleTokens(outlined-text-field-input-text);
+					color: theme.applyComponentToken(outlined-text-field-input-text-color);
 					flex: 1;
 					width: 0;
 					border: none;
@@ -189,7 +206,7 @@
 					box-sizing: border-box;
 					background: transparent;
 					padding: 0px;
-					caret-color: var(--md-sys-color-primary);
+					caret-color: theme.applyComponentToken(outlined-text-field-caret-color);
 					appearance: textfield;
 					-moz-appearance: textfield;
 
@@ -204,15 +221,13 @@
 
 		>.support
 		{
-			@include theme.typescale-body-large;
-			@include theme.color-on-surface-variant-text;
 			display: flex;
 			width: min-content;
 			min-width: 100%;
 			text-align: left;
-			padding-top: 4px;
-			padding-inline: 16px;
-			gap: 16px;
+			padding-top: theme.applySystemToken(measurement-space50);
+			padding-inline: theme.applySystemToken(measurement-space200);
+			gap: theme.applySystemToken(measurement-space200);
 			box-sizing: border-box;
 
 			>.message
@@ -220,17 +235,33 @@
 				flex: 1;
 			}
 		}
+
+		>.FilledField + .support
+		{
+			@include theme.applyComponentTypescaleTokens(filled-text-field-supporting-text);
+			color: theme.applyComponentToken(filled-text-field-supporting-text-color);
+		}
+
+		>.OutlinedField + .support
+		{
+			@include theme.applyComponentTypescaleTokens(outlined-text-field-supporting-text);
+			color: theme.applyComponentToken(outlined-text-field-supporting-text-color);
+		}
 	}
 
 	&.error >.container
 	{
 		>.OutlinedField >.content >input
 		{
-			caret-color: var(--md-sys-color-error);
+			caret-color: theme.applyComponentToken(outlined-text-field-error-focus-caret-color);
 		}
-		>.support
+		>.FilledField + .support
 		{
-			@include theme.color-error-text;
+			color: theme.applyComponentToken(filled-text-field-error-supporting-text-color);
+		}
+		>.OutlinedField + .support
+		{
+			color: theme.applyComponentToken(outlined-text-field-error-supporting-text-color);
 		}
 	}
 }

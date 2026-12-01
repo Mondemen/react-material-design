@@ -25,6 +25,9 @@
 		color: theme.applySystemToken(color-on-surface);
 		cursor: pointer;
 
+		&.error
+		{color: theme.applySystemToken(color-error)}
+
 		&:is(.top, .bottom)
 		{
 			display: block;

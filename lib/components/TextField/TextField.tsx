@@ -139,7 +139,7 @@ export default function TextFieldRender(props: TextFieldProps)
 
 	return (
 		<div className={classNames("TextField", props.type, {error}, `label-position-${labelContext?.placement ?? "inside"}`)}>
-			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
+			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement, {error})} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 			<div className="container">
 				{shape === "filled" ?
 				(

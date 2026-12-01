@@ -19,6 +19,7 @@ export default function Switch(props: SwitchProps)
 {
 	const {selected: selectedExternal, icon = "selected", onValueChange, ...inputProps} = props;
 	const {label, placement: labelPlacement = "start"} = useLabelContext() ?? {};
+	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +36,7 @@ export default function Switch(props: SwitchProps)
 
 	return (
 		<div className={classNames("Switch", {selected}, `label-position-${labelPlacement}`, props.className)}>
-			{label && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{label}</label>}
+			{fullLabel && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{fullLabel}</label>}
 			<div
 				className={classNames("container", {selected, disabled: props.disabled})}
 				tabIndex={!props.disabled ? 0 : undefined}

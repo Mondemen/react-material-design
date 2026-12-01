@@ -10,31 +10,12 @@
 			flex-direction: column;
 			justify-content: center;
 			align-self: stretch;
-			gap: 2px;
-
-			&.density-0 >.button
-			{
-				width: calc(36px - #{theme.applySystemToken(measurement-space0)});
-				height: calc(22px - #{theme.applySystemToken(measurement-space0)});
-			}
-			&.density-1 >.button
-			{
-				width: calc(36px - #{theme.applySystemToken(measurement-space25)});
-				height: calc(22px - #{theme.applySystemToken(measurement-space25)});
-			}
-			&.density-2 >.button
-			{
-				width: calc(36px - #{theme.applySystemToken(measurement-space50)});
-				height: calc(22px - #{theme.applySystemToken(measurement-space50)});
-			}
+			gap: theme.applySystemToken(measurement-space25);
 
 			>.button
 			{
 				@include theme.shape-corner-extra-small;
-				@include theme.on-surface-variant-text;
 				display: flex;
-				width: 36px;
-				height: 22px;
 				align-items: center;
 				justify-content: center;
 				cursor: pointer;
@@ -47,30 +28,64 @@
 
 		>.FilledField >.arrow
 		{
-			margin-top: -1px;
+			margin-top: calc(-1 * #{theme.applyComponentToken(filled-text-field-active-indicator-height)});
 
 			>.button
-			{@include theme.color-surface-container}
+			{
+				--icon-size: #{theme.applyComponentToken(filled-text-field-trailing-icon-size)};
+				color: theme.applyComponentToken(filled-text-field-trailing-icon-color);
+				@include theme.color-surface-container;
+				width: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space0)});
+				height: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space0)});
+			}
+
+			&.density-1 >.button
+			{
+				width: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space25)});
+				height: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space25)});
+			}
+			&.density-2 >.button
+			{
+				width: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space50)});
+				height: calc(#{theme.applyComponentToken(filled-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space50)});
+			}
 
 			&:nth-last-child(2)
 			{
 				&:dir(ltr)
-				{margin-right: -8px}
+				{margin-right: calc(-1 * #{theme.applySystemToken(measurement-space100)})}
 				&:dir(rtl)
-				{margin-left: -8px}
+				{margin-left: calc(-1 * #{theme.applySystemToken(measurement-space100)})}
 			}
 		}
 		>.OutlinedField >.arrow
 		{
 			>.button
-			{@include theme.color-surface-container-highest}
+			{
+				--icon-size: #{theme.applyComponentToken(outlined-text-field-trailing-icon-size)};
+				color: theme.applyComponentToken(outlined-text-field-trailing-icon-color);
+				@include theme.color-surface-container-highest;
+				width: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space0)});
+				height: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space0)});
+			}
+
+			&.density-1 >.button
+			{
+				width: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space25)});
+				height: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space25)});
+			}
+			&.density-2 >.button
+			{
+				width: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} + #{theme.applySystemToken(measurement-space150)} - #{theme.applySystemToken(measurement-space50)});
+				height: calc(#{theme.applyComponentToken(outlined-text-field-trailing-icon-size)} - #{theme.applySystemToken(measurement-space25)} - #{theme.applySystemToken(measurement-space50)});
+			}
 
 			&:last-child
 			{
 				&:dir(ltr)
-				{margin-right: -6px}
+				{margin-right: calc(-1 * #{theme.applySystemToken(measurement-space75)})}
 				&:dir(rtl)
-				{margin-left: -8px}
+				{margin-left: calc(-1 * #{theme.applySystemToken(measurement-space100)})}
 			}
 		}
 	}

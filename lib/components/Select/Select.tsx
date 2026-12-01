@@ -381,7 +381,7 @@ export default function Select<T extends string | number = string>(props: PropsW
 
 	return (
 		<div ref={ref} className={classNames("Select", {error: error || validationError}, `label-position-${labelContext?.placement ?? "inside"}`, props.className)}>
-			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={onFocus}>{fullLabel}</label>}
+			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement, {error})} htmlFor={inputId} onClick={onFocus}>{fullLabel}</label>}
 			<div className="container">
 				{inputValidation}
 				{shape === "filled" ?
