@@ -98,17 +98,18 @@ export function saveComponentValue(name: string, value: number, unit: ValueUnit)
 	}
 }
 
-export function resolveTokenValue(token: Token, values: TokenValue[]): TokenValue | undefined
+export function resolveTokenValue(token: Token, values: TokenValue[])
 {
 	const exact = values.find(value => value.name === token.name);
 	const prefix = `${token.name}/values/`;
 	const candidates = values.filter(value => value.name.startsWith(prefix));
 	const activeCandidates = candidates.filter(value => value.state === "ACTIVE");
 	const usableCandidates = (activeCandidates.length ? activeCandidates : candidates).filter(value => value.tokenName !== undefined || value.opacity !== undefined || value.length !== undefined);
+	const priorityCandidates = usableCandidates.filter(value => value.tokenName?.startsWith("md.sys"));
 
 	if (exact)
 		return (exact);
-	return (usableCandidates[0] ?? activeCandidates[0] ?? candidates[0]);
+	return (priorityCandidates.at(0) ?? usableCandidates.at(0) ?? activeCandidates.at(0) ?? candidates.at(0));
 }
 
 function componentName(name: string): string
@@ -379,7 +380,6 @@ export async function parseFile(source: string, extractTokenSets: string[] = [])
 					throw new Error(`Unknown parent display group "${group.parentGroup}"`);
 				parent.children.push(group.name);
 			}
-
 			generateTokens(tokens.filter(token => !token.displayGroup), tokenSet.name, 2);
 			rootNames = Array.from(groups.entries()).filter(([, group]) => group.root && group.tokenSet === tokenSet.name).map(([, group]) => group.group).sort(displayGroupSort).map(group => group.name);
 			loadGroup(groups, rootNames, tokenSet.name, 2);
