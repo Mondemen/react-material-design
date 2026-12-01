@@ -1,6 +1,6 @@
 import { useCommonButtonProps } from "@components/Button";
 import { useButtonContext } from "@components/Button/context";
-import { useButtonGroupContext } from "@components/Button/group/render";
+import { useButtonGroupContext } from "@components/Button/group/ButtonGroup";
 import type { IconButtonProps } from "@components/Button/icon";
 import { type IconDefinition, IconProvider, convertIconDefinition } from "@components/Icon/Icon";
 import Menu from "@components/Menu";
@@ -110,7 +110,6 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else if (!groupContext && props.selectable)
 			classList.selected = props.selected ?? selected;
 		return (classList);
-		// @ts-expect-error
 	}, [color, groupContext, id, props.disabled, props.emphasized, props.selectable, props.selected, selected, shape, size, width]);
 	const iconDefinition = useMemo(() =>
 	{
@@ -121,17 +120,14 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 		else
 			icon = (typeof iconProp === "function") ? (iconProp as () => IconDefinition)() : iconProp;
 		return (icon);
-		// @ts-expect-error
 	}, [groupContext?.selectable, groupContext?.selected, iconProp, id, props.selectable, props.selected, selected]);
 	const icon = useMemo(() => convertIconDefinition(iconDefinition), [iconDefinition]);
 	const propsObject = useMemo(() =>
 	{
-		const propsExtra = {...props, ...otherProps};
+		const propsExtra = {...props, ...otherProps, ...(groupContext ? {type: "button"} : {})};
 
 		propsExtra.className = classNames(classList, props.className);
 		propsExtra.role = "button";
-		if (groupContext)
-			propsExtra.type = "button";
 		delete propsExtra.title;
 		return (propsExtra);
 	}, [classList, groupContext, otherProps, props]);
@@ -176,7 +172,7 @@ export default function IconButtonRender<As extends ElementType = "button">(prop
 						placement="bottom-start"
 						open={menuOpen}
 					>
-						<Menu ref={saveMenuRef} className={classNames("sub-component", {visible: menuOpen})}>
+						<Menu ref={saveMenuRef} density={props.density} className={classNames("sub-component", {visible: menuOpen})}>
 							{props.children}
 						</Menu>
 					</FloatingElement>

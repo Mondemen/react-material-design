@@ -1,7 +1,7 @@
 import type { ButtonProps } from "@components/Button/default";
-import ButtonRender from "@components/Button/default/render";
+import ButtonRender from "@components/Button/default/Button";
 import type { IconButtonProps } from "@components/Button/icon";
-import IconButtonRender from "@components/Button/icon/render";
+import IconButtonRender from "@components/Button/icon/IconButton";
 import OrderedCollection, { type OrderedCollectionChildData } from "@misc/OrderedCollection";
 import Transitionable from "@misc/Transitionable";
 import { getComponentSizeName } from "@components/types";

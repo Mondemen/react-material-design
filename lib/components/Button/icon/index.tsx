@@ -1,4 +1,4 @@
-import IconButtonRender from "@components/Button/icon/render";
+import IconButtonRender from "@components/Button/icon/IconButton";
 import { type IconDefinition } from "@components/Icon/Icon";
 import { OrderedCollectionChild, useOrderedCollection } from "@misc/OrderedCollection";
 import { type PolymorphicComponent } from "@misc/Polymorphic";

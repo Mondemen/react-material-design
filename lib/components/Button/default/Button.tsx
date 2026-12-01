@@ -1,7 +1,7 @@
 import { useCommonButtonProps } from "@components/Button";
 import { useButtonContext } from "@components/Button/context";
 import type { ButtonProps } from "@components/Button/default";
-import { useButtonGroupContext } from "@components/Button/group/render";
+import { useButtonGroupContext } from "@components/Button/group/ButtonGroup";
 import { type IconDefinition, IconProvider, convertIconDefinition } from "@components/Icon/Icon";
 import Menu from "@components/Menu";
 import FloatingElement from "@misc/FloatingElement";

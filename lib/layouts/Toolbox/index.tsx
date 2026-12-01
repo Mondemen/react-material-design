@@ -1,5 +1,5 @@
 import type { ButtonGroupProps } from "@components/Button/group";
-import ButtonGroupRender from "@components/Button/group/render";
+import ButtonGroupRender from "@components/Button/group/ButtonGroup";
 import type { ContextMenuProps } from "@components/ContextMenu/render";
 import ContextMenuRender from "@components/ContextMenu/render";
 import OrderedCollection, { type OrderedCollectionChildData } from "@misc/OrderedCollection";

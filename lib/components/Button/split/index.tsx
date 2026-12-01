@@ -20,10 +20,21 @@ export default function SplitButton(props: PropsWithChildren<SplitButtonProps>)
 	return (
 		<div className={classNames("SplitButton", {[props.size ?? "small"]: true})}>
 			<div className="container">
-				<Button color={props.color} size={props.size} label={props.label} className="leading"/>
+				<Button
+					color={props.color}
+					size={props.size}
+					disabled={props.disabled}
+					emphasized={props.emphasized}
+					density={props.density}
+					label={props.label}
+					className="leading"
+				/>
 				<IconButton
 					color={props.color}
 					size={props.size}
+					disabled={props.disabled}
+					emphasized={props.emphasized}
+					density={props.density}
 					icon="keyboard_arrow_down"
 					className={classNames("trailing", {selected})}
 					onMenuOpen={onSelected}

@@ -1,4 +1,4 @@
-import { useButtonGroupContext } from "@components/Button/group/render";
+import { useButtonGroupContext } from "@components/Button/group/ButtonGroup";
 import { type CommonSelectableButtonProps } from "@components/Button/types";
 import type { PolymorphicComponent } from "@misc/Polymorphic";
 import { useControllableValue } from "@utils/hooks";

@@ -1,4 +1,4 @@
-import ButtonRender from "@components/Button/default/render";
+import ButtonRender from "@components/Button/default/Button";
 import { type CommonButtonColor, type CommonButtonProps, type CommonButtonWidth, type CommonSelectableButtonProps } from "@components/Button/types";
 import { type IconDefinition } from "@components/Icon/Icon";
 import { OrderedCollectionChild, useOrderedCollection } from "@misc/OrderedCollection";

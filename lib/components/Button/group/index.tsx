@@ -1,8 +1,8 @@
-import type { ButtonGroupProps } from "@components/Button/group/render";
-import ButtonGroupRender from "@components/Button/group/render";
+import type { ButtonGroupProps } from "@components/Button/group/ButtonGroup";
+import ButtonGroupRender from "@components/Button/group/ButtonGroup";
 import { OrderedCollectionChild, useOrderedCollection } from "@misc/OrderedCollection";
 
-export type {ButtonGroupProps, ConnectedButtonGroupProps, StandardButtonGroupProps} from "./render";
+export type {ButtonGroupProps, ConnectedButtonGroupProps, StandardButtonGroupProps} from "./ButtonGroup";
 
 export default function ButtonGroup(props: ButtonGroupProps)
 {
