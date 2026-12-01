@@ -1,0 +1,199 @@
+@use "../../style" as theme;
+
+.Switch
+{
+	display: inline-flex;
+	column-gap: theme.applySystemToken(measurement-space150);
+
+	&.label-position-above
+	{flex-direction: column}
+	&.label-position-inline
+	{
+		flex-direction: row;
+		align-items: center;
+	}
+
+	>.label
+	{
+		@include theme.applySystemTypescaleTokens(body-small);
+		color: theme.applySystemToken(color-on-surface);
+		cursor: pointer;
+
+		&.above
+		{
+			display: block;
+			padding-inline: theme.applySystemToken(measurement-space25);
+			padding-bottom: theme.applySystemToken(measurement-space100);
+		}
+	}
+
+	>.container
+	{
+		@include theme.forwardComponentToken(state-hover-state-layer-opacity, switch-unselected-hover-state-layer-opacity);
+		@include theme.forwardComponentToken(state-focused-state-layer-opacity, switch-unselected-focus-state-layer-opacity);
+		@include theme.forwardComponentToken(state-pressed-state-layer-opacity, switch-unselected-pressed-state-layer-opacity);
+		@include theme.forwardComponentToken(state-hover-state-layer-color, switch-unselected-hover-state-layer-color);
+		@include theme.forwardComponentToken(state-focused-state-layer-color, switch-unselected-focus-state-layer-color);
+		@include theme.forwardComponentToken(state-pressed-state-layer-color, switch-unselected-pressed-state-layer-color);
+		@include theme.forwardComponentToken(state-focus-indicator-color, menus-menu-item-focus-indicator-color);
+		@include theme.forwardComponentToken(state-focus-indicator-thickness, menus-menu-item-focus-indicator-thickness);
+		@include theme.forwardComponentToken(state-focus-indicator-outer-offset, menus-menu-item-focus-indicator-outline-offset);
+
+		display: inline-flex;
+		align-items: center;
+		width: theme.applyComponentToken(switch-track-width);
+		height: theme.applyComponentToken(switch-track-height);
+		background-color: theme.applyComponentToken(switch-unselected-track-color);
+		border-radius: theme.applyComponentToken(switch-track-shape);
+		border-width: theme.applyComponentToken(switch-track-outline-width);
+		border-style: solid;
+		border-color: theme.applyComponentToken(switch-unselected-track-outline-color);
+		outline: none;
+		box-sizing: border-box;
+		cursor: pointer;
+		transition: theme.motion-spring-expressive-fast-spatial((width, height, border-radius)),
+					theme.motion-spring-expressive-fast-effects((background-color, border));
+
+		>.StateLayer
+		{outline-offset: theme.applySystemToken(measurement-space50);}
+		>input
+		{display: none;}
+
+		>.handle
+		{
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			translate: 0px;
+			width: theme.applyComponentToken(switch-unselected-handle-width);
+			height: theme.applyComponentToken(switch-unselected-handle-height);
+			margin: theme.applySystemToken(measurement-space75);
+			background-color: theme.applyComponentToken(switch-unselected-handle-color);
+			border-radius: theme.applyComponentToken(switch-handle-shape);
+			transition: theme.motion-spring-expressive-fast-spatial((width, height, translate, border-radius, margin)),
+						theme.motion-spring-expressive-fast-effects((background-color, border));
+
+			&.icon-all
+			{
+				width: theme.applyComponentToken(switch-with-icon-handle-width);
+				height: theme.applyComponentToken(switch-with-icon-handle-height);
+				margin: theme.applySystemToken(measurement-space25);
+			}
+
+			>.Transitionable >.value >.Icon
+			{
+				@include theme.forwardComponentToken(icon-size, switch-unselected-icon-size);
+				color: theme.applyComponentToken(switch-unselected-icon-color);
+			}
+
+			&::after
+			{
+				content: "";
+				position: absolute;
+				display: block;
+				width: theme.applyComponentToken(switch-state-layer-size);
+				height: theme.applyComponentToken(switch-state-layer-size);
+				background-color: currentColor;
+				border-radius: theme.applyComponentToken(switch-state-layer-shape);
+				scale: 50%;
+				opacity: 0%;
+				transition: theme.motion-spring-expressive-fast-effects((scale, opacity));
+			}
+		}
+
+		&:is(:hover, .hovered, .is-hovered, :active):not(.disabled) >.handle::after
+		{
+			scale: 1;
+			opacity: 10%;
+		}
+
+		&:is(:hover, .hovered, .is-hovered):not(.disabled, :focus-visible, :active, .dragged)
+		{
+			background-color: theme.applyComponentToken(switch-unselected-hover-track-color);
+			border-color: theme.applyComponentToken(switch-unselected-hover-track-outline-color);
+		}
+		&:focus-visible:not(.disabled, :active, .dragged)
+		{
+			background-color: theme.applyComponentToken(switch-unselected-focus-track-color);
+			border-color: theme.applyComponentToken(switch-unselected-focus-track-outline-color);
+		}
+		&:active:not(.disabled, .dragged)
+		{
+			background-color: theme.applyComponentToken(switch-unselected-pressed-track-color);
+			border-color: theme.applyComponentToken(switch-unselected-pressed-track-outline-color);
+		}
+
+		&.selected
+		{
+			@include theme.forwardComponentToken(state-hover-state-layer-opacity, switch-selected-hover-state-layer-opacity);
+			@include theme.forwardComponentToken(state-focused-state-layer-opacity, switch-selected-focus-state-layer-opacity);
+			@include theme.forwardComponentToken(state-pressed-state-layer-opacity, switch-selected-pressed-state-layer-opacity);
+			@include theme.forwardComponentToken(state-hover-state-layer-color, switch-selected-hover-state-layer-color);
+			@include theme.forwardComponentToken(state-focused-state-layer-color, switch-selected-focus-state-layer-color);
+			@include theme.forwardComponentToken(state-pressed-state-layer-color, switch-selected-pressed-state-layer-color);
+
+			background-color: theme.applyComponentToken(switch-selected-track-color);
+			border-color: theme.applyComponentToken(switch-selected-track-color);
+
+			>.handle
+			{
+				background-color: theme.applyComponentToken(switch-selected-handle-color);
+				width: theme.applyComponentToken(switch-selected-handle-width);
+				height: theme.applyComponentToken(switch-selected-handle-height);
+				margin: theme.applySystemToken(measurement-space25);
+				translate: theme.applySystemToken(measurement-space250);
+
+				>.Transitionable >.value >.Icon
+				{
+					@include theme.forwardComponentToken(icon-size, switch-selected-icon-size);
+					color: theme.applyComponentToken(switch-selected-icon-color);
+				}
+			}
+
+			&:is(:hover, .hovered, .is-hovered):not(.disabled, :focus-visible, :active, .dragged)
+			{
+				background-color: theme.applyComponentToken(switch-selected-hover-track-color);
+				border-color: theme.applyComponentToken(switch-selected-hover-track-color);
+			}
+			&:focus-visible:not(.disabled, :active, .dragged)
+			{
+				background-color: theme.applyComponentToken(switch-selected-focus-track-color);
+				border-color: theme.applyComponentToken(switch-selected-focus-track-color);
+			}
+			&:active:not(.disabled, .dragged)
+			{
+				background-color: theme.applyComponentToken(switch-selected-pressed-track-color);
+				border-color: theme.applyComponentToken(switch-selected-pressed-track-color);
+			}
+		}
+
+		&.disabled
+		{
+			cursor: not-allowed;
+			background-color: theme.applyComponentColorOpacityToken(switch-disabled-unselected-track, theme.applyComponentToken(switch-disabled-unselected-track-color), theme.applyComponentToken(switch-disabled-track-opacity, 1));
+			border-color: theme.applyComponentColorOpacityToken(switch-disabled-unselected-track-outline, theme.applyComponentToken(switch-disabled-unselected-track-outline-color), theme.applyComponentToken(switch-disabled-track-opacity, 1));
+
+			>.handle
+			{
+				background-color: theme.applyComponentColorOpacityToken(switch-disabled-unselected-handle, theme.applyComponentToken(switch-disabled-unselected-handle-color), theme.applyComponentToken(switch-disabled-unselected-handle-opacity, 1));
+
+				>.Transitionable >.value >.Icon
+				{color: theme.applyComponentColorOpacityToken(switch-disabled-unselected-icon, theme.applyComponentToken(switch-disabled-unselected-icon-color), theme.applyComponentToken(switch-disabled-unselected-icon-opacity, 1))}
+			}
+
+			&.selected
+			{
+				background-color: theme.applyComponentColorOpacityToken(switch-disabled-selected-track, theme.applyComponentToken(switch-disabled-selected-track-color), theme.applyComponentToken(switch-disabled-track-opacity, 1));
+				border-color: theme.applyComponentColorOpacityToken(switch-disabled-selected-track, theme.applyComponentToken(switch-disabled-selected-track-color), theme.applyComponentToken(switch-disabled-track-opacity, 1));
+
+				>.handle
+				{
+					background-color: theme.applyComponentColorOpacityToken(switch-disabled-selected-handle, theme.applyComponentToken(switch-disabled-selected-handle-color), theme.applyComponentToken(switch-disabled-selected-handle-opacity, 1));
+
+					>.Transitionable >.value >.Icon
+					{color: theme.applyComponentColorOpacityToken(switch-disabled-selected-icon, theme.applyComponentToken(switch-disabled-selected-icon-color), theme.applyComponentToken(switch-disabled-selected-icon-opacity, 1))}
+				}
+			}
+		}
+	}
+}
