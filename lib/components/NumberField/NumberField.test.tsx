@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import OrderedCollection, {type OrderedCollectionChildData} from "../../misc/OrderedCollection";
 import Theme from "../Theme";
 import NumberField, {type NumberFieldProps} from "./index";
+import Label from "@components/Label";
 
 const roots: Root[] = [];
 const rootsByContainer = new WeakMap<HTMLElement, Root>();
@@ -129,10 +130,10 @@ describe("NumberField", () =>
 		expect(container.querySelector(".Field")?.classList.contains("filled")).toBe(true);
 	});
 
-	it("renders and focuses an associated label above the field", () =>
+	it.each(["top", "bottom", "start", "end"] as const)("renders and focuses an associated label %s the field", (labelPlacement) =>
 	{
-		const container = render(<NumberField id="age" label="Age" required labelPosition="above"/>);
-		const label = container.querySelector("label.label.above") as HTMLLabelElement;
+		const container = render(<Label label="Age" placement={labelPlacement}><NumberField id="age" required/></Label>);
+		const label = container.querySelector("label.label." + labelPlacement) as HTMLLabelElement;
 		const input = container.querySelector("input")!;
 
 		expect(label.htmlFor).toBe("age");
@@ -153,10 +154,10 @@ describe("NumberField", () =>
 		expect(input.id).not.toBe("");
 	});
 
-	it("renders an associated inline label and focuses the input when clicked", () =>
+	it.each(["top", "bottom", "start", "end"] as const)("renders an associated %s label and focuses the input when clicked", (labelPlacement) =>
 	{
-		const container = render(<NumberField id="amount" label="Amount" labelPosition="inline"/>);
-		const label = container.querySelector("label.label.inline") as HTMLLabelElement;
+		const container = render(<Label label="Amount" placement={labelPlacement}><NumberField id="amount"/></Label>);
+		const label = container.querySelector("label.label." + labelPlacement) as HTMLLabelElement;
 		const input = container.querySelector("input")!;
 
 		expect(label.htmlFor).toBe(input.id);

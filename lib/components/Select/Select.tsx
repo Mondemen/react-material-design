@@ -13,6 +13,7 @@ import classNames from "classnames";
 import type { KeyboardEvent, PropsWithChildren, SelectHTMLAttributes } from "react";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { useWindowEventListener } from "react-dom-event-hooks";
+import { useLabelContext } from "@components/Label/Label";
 
 import "./style.scss";
 
@@ -27,7 +28,6 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 {
 	shape?: "filled" | "outlined",
 	label?: string,
-	labelPosition?: "inside" | "inline" | "above"
 	defaultMenuIsOpen?: boolean,
 	clearable?: boolean,
 	searchable?: boolean,
@@ -60,7 +60,9 @@ export interface MultiSelectProps<T extends string | number = string> extends Se
 
 export default function Select<T extends string | number = string>(props: PropsWithChildren<SingleSelectProps<T> | MultiSelectProps<T>>)
 {
-	const {shape, value: externalValue, defaultValue, label, labelPosition = "inside", defaultMenuIsOpen, clearable, multiple, searchable, supportingText, noOptionMessage, hideErrorText, hideDropdownIndicator, onMenuOpen, onMenuClose, onValueChange, onChange, onInvalid, ...inputProps} = props;
+	const {shape, value: externalValue, defaultValue, label, defaultMenuIsOpen, clearable, multiple, searchable, supportingText, noOptionMessage, hideErrorText, hideDropdownIndicator, onMenuOpen, onMenuClose, onValueChange, onChange, onInvalid, ...inputProps} = props;
+	const labelContext = useLabelContext();
+	const finalLabel = labelContext?.label ?? label;
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
 	const {popoversContainer} = useThemeInternal("Select");
@@ -82,7 +84,7 @@ export default function Select<T extends string | number = string>(props: PropsW
 		return (options?.find(option => option.value === value));
 	}, [externalValue, internalValue, multiple, options]);
 	const filteredOptions = useMemo(() => options.filter(option => option && (option.label ?? option.value.toString()).toLowerCase().includes(entry.trim().toLowerCase())), [entry, options]);
-	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
+	const fullLabel = finalLabel ? (finalLabel + (props.required ? "*" : "")) : undefined;
 	const menuRef = useRef<HTMLDivElement>(null);
 	const lock = useRef(false);
 	const valueExists = (Array.isArray(value) && !!value.length) || (!Array.isArray(value) && value !== undefined);
@@ -378,18 +380,18 @@ export default function Select<T extends string | number = string>(props: PropsW
 	});
 
 	return (
-		<div ref={ref} className={classNames("Select", {error: error || validationError}, `label-position-${labelPosition}`, props.className)}>
-			{labelPosition !== "inside" && fullLabel && <label className={classNames("label", labelPosition)} htmlFor={inputId} onClick={onFocus}>{fullLabel}</label>}
+		<div ref={ref} className={classNames("Select", {error: error || validationError}, `label-position-${labelContext?.placement ?? "inside"}`, props.className)}>
+			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={onFocus}>{fullLabel}</label>}
 			<div className="container">
 				{inputValidation}
 				{shape === "filled" ?
 				(
-					<FilledField disabled={props.disabled} label={labelPosition === "inside" ? fullLabel : undefined} filled={filled} focus={focus || menuOpen} error={!!error || validationError} className={classNames({searchable})}>
+					<FilledField disabled={props.disabled} label={!labelContext?.placement ? fullLabel : undefined} filled={filled} focus={focus || menuOpen} error={!!error || validationError} className={classNames({searchable})}>
 						{content}
 					</FilledField>
 				) :
 				(
-					<OutlinedField disabled={props.disabled} label={labelPosition === "inside" ? fullLabel : undefined} filled={filled} focus={focus || menuOpen} error={!!error || validationError} className={classNames({searchable})}>
+					<OutlinedField disabled={props.disabled} label={!labelContext?.placement ? fullLabel : undefined} filled={filled} focus={focus || menuOpen} error={!!error || validationError} className={classNames({searchable})}>
 						{content}
 					</OutlinedField>
 				)}

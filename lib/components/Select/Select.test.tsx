@@ -3,6 +3,7 @@ import {createRoot, type Root} from "react-dom/client";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import Theme from "../Theme";
 import Select, {Option} from "./index";
+import Label from "@components/Label";
 
 const roots: Root[] = [];
 const rootsByContainer = new WeakMap<HTMLElement, Root>();
@@ -153,14 +154,16 @@ describe("Select and Option", () =>
 		expect(container.querySelector("label")).toBeNull();
 	});
 
-	it.each(["inline", "above"] as const)("renders an associated %s label", labelPosition =>
+	it.each(["top", "bottom", "start", "end"] as const)("renders an associated %s label", labelPlacement =>
 	{
 		const container = render(
-			<Select id="color" label="Color" labelPosition={labelPosition}>
-				<Option value="red" label="Red"/>
-			</Select>
+			<Label placement={labelPlacement}>
+				<Select id="color" label="Color">
+					<Option value="red" label="Red"/>
+				</Select>
+			</Label>
 		);
-		const label = container.querySelector(`label.label.${labelPosition}`) as HTMLLabelElement;
+		const label = container.querySelector(`label.label.${labelPlacement}`) as HTMLLabelElement;
 		const nativeSelect = container.querySelector("select")!;
 
 		expect(label.htmlFor).toBe("color");

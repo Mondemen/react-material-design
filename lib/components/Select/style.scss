@@ -6,27 +6,34 @@
 	position: relative;
 	display: inline-flex;
 	column-gap: theme.applySystemToken(measurement-space150);
+	vertical-align: middle;
 
-	&.label-position-above
+	&.label-position-top
 	{flex-direction: column}
-	&.label-position-inline
-	{
-		flex-direction: row;
-		align-items: center;
-	}
+	&.label-position-bottom
+	{flex-direction: column-reverse}
+	&:is(.label-position-start, .label-position-end)
+	{align-items: center}
+	&.label-position-start
+	{flex-direction: row}
+	&.label-position-end
+	{flex-direction: row-reverse}
 
 	>.label
 	{
-		@include theme.typescale-body-small;
-		@include theme.color-on-surface-text;
+		@include theme.applySystemTypescaleTokens(body-small);
+		color: theme.applySystemToken(color-on-surface);
 		cursor: pointer;
 
-		&.above
+		&:is(.top, .bottom)
 		{
 			display: block;
 			padding-inline: theme.applySystemToken(measurement-space25);
-			margin-bottom: theme.applySystemToken(measurement-space100);
 		}
+		&.top
+		{padding-bottom: theme.applySystemToken(measurement-space100)}
+		&.bottom
+		{padding-top: theme.applySystemToken(measurement-space100)}
 	}
 
 	>.container

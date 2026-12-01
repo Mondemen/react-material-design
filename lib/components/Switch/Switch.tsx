@@ -4,13 +4,12 @@ import Transitionable from "@misc/Transitionable";
 import { useControllableValue } from "@utils/hooks";
 import classNames from "classnames";
 import { useId, useMemo, useRef, type InputHTMLAttributes } from "react";
+import { useLabelContext } from "@components/Label/Label";
 
 import "./style.scss";
 
-export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value">
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value">
 {
-	label?: string,
-	labelPosition?: "inline" | "above",
 	icon?: false | "selected" | "all",
 	selected?: boolean,
 	onValueChange?: (checked: boolean) => void,
@@ -18,7 +17,8 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 
 export default function Switch(props: SwitchProps)
 {
-	const {selected: selectedExternal, label, labelPosition = "inline", icon = "selected", onValueChange, ...inputProps} = props;
+	const {selected: selectedExternal, icon = "selected", onValueChange, ...inputProps} = props;
+	const {label, placement: labelPlacement = "start"} = useLabelContext() ?? {};
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -34,8 +34,8 @@ export default function Switch(props: SwitchProps)
 	}, [selected, icon]);
 
 	return (
-		<div className={classNames("Switch", {selected}, `label-position-${labelPosition}`, props.className)}>
-			{label && <label className={classNames("label", labelPosition)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{label}</label>}
+		<div className={classNames("Switch", {selected}, `label-position-${labelPlacement}`, props.className)}>
+			{label && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{label}</label>}
 			<div
 				className={classNames("container", {selected, disabled: props.disabled})}
 				tabIndex={!props.disabled ? 0 : undefined}

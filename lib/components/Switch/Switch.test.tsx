@@ -2,6 +2,7 @@ import {act, type ReactNode} from "react";
 import {createRoot, type Root} from "react-dom/client";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import Switch from "./Switch";
+import Label from "@components/Label";
 
 const roots: Root[] = [];
 const rootsByContainer = new WeakMap<HTMLElement, Root>();
@@ -71,7 +72,7 @@ describe("Switch", () =>
 		expect(input.id).not.toBe("");
 		expect(switchElement.tabIndex).toBe(0);
 		expect(switchElement.classList.contains("selected")).toBe(false);
-		expect(container.querySelector(".Switch")?.classList.contains("label-position-inline")).toBe(true);
+		expect(container.querySelector(".Switch")?.classList.contains("label-position-start")).toBe(true);
 		expect(container.querySelector(".handle")?.classList.contains("icon-selected")).toBe(true);
 		expect(container.querySelector(".Icon")).toBeNull();
 	});
@@ -96,16 +97,16 @@ describe("Switch", () =>
 		expect(input.dataset.testid).toBe("notifications-switch");
 	});
 
-	it.each(["inline", "above"] as const)("associates the %s label with its input", labelPosition =>
+	it.each(["top", "bottom", "start", "end"] as const)("associates the %s label with its input", labelPlacement =>
 	{
-		const container = render(<Switch label="Enable alerts" labelPosition={labelPosition}/>);
+		const container = render(<Label label="Enable alerts" placement={labelPlacement}><Switch/></Label>);
 		const label = container.querySelector<HTMLLabelElement>("label")!;
 		const input = container.querySelector<HTMLInputElement>("input")!;
 
 		expect(label.htmlFor).toBe(input.id);
 		expect(label.textContent).toBe("Enable alerts");
-		expect(label.classList.contains(labelPosition)).toBe(true);
-		expect(container.querySelector(".Switch")?.classList.contains(`label-position-${labelPosition}`)).toBe(true);
+		expect(label.classList.contains(labelPlacement)).toBe(true);
+		expect(container.querySelector(".Switch")?.classList.contains(`label-position-${labelPlacement}`)).toBe(true);
 	});
 
 	it("updates its uncontrolled state and calls both change callbacks on click", () =>

@@ -6,15 +6,15 @@ import OutlinedField from "@components/containers/OutlinedField";
 import { getMaxWords } from "@utils";
 import classNames from "classnames";
 import { useCallback, useId, useMemo, useRef, useState, type InputHTMLAttributes, type MouseEventHandler } from "react";
+import { useControllableValue } from "@utils/hooks";
+import { useLabelContext } from "@components/Label/Label";
 
 import "./style.scss";
-import { useControllableValue } from "@utils/hooks";
 
 export interface TextFieldBaseProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value">
 {
 	shape?: "filled" | "outlined",
 	label?: string,
-	labelPosition?: "inside" | "inline" | "above"
 	supportingText?: string,
 	leadingIcon?: IconDefinition,
 	trailingIcon?: IconDefinition,
@@ -34,7 +34,9 @@ export interface TextFieldProps extends Omit<TextFieldBaseProps, "min" | "max" |
 
 export default function TextFieldRender(props: TextFieldProps)
 {
-	const {shape, label, labelPosition = "inside", onValueChange, onChange: onChangeExternal, onInvalid: onInvalidExternal, value: externalValue, defaultValue, density, supportingText, counter: isCounter = true, clearable, leadingIcon, trailingIcon: trailingIconValue, prefix, suffix, ...inputProps} = props;
+	const {shape, label, onValueChange, onChange: onChangeExternal, onInvalid: onInvalidExternal, value: externalValue, defaultValue, density, supportingText, counter: isCounter = true, clearable, leadingIcon, trailingIcon: trailingIconValue, prefix, suffix, ...inputProps} = props;
+	const labelContext = useLabelContext();
+	const finalLabel = labelContext?.label ?? label;
 	const ref = useRef<HTMLInputElement>(null);
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
@@ -42,7 +44,7 @@ export default function TextFieldRender(props: TextFieldProps)
 	const filled = !!value.length || !!props.placeholder;
 	const [focus, setFocus] = useState(false);
 	const [passwordVisibility, setPasswordVisibility] = useState(false);
-	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
+	const fullLabel = finalLabel ? (finalLabel + (props.required ? "*" : "")) : undefined;
 	const [error, setError] = useState<string>();
 	const supportMessage = error ?? supportingText;
 	const counter = isCounter === "word" ? (value.match(/\b\w+\b/g)?.length ?? 0) : value.length;
@@ -111,7 +113,7 @@ export default function TextFieldRender(props: TextFieldProps)
 				<>
 					{convertIconDefinition(leadingIcon)}
 					<div className="container" onMouseDown={() => requestAnimationFrame(() => ref.current?.focus())}>
-						{label && <span className="label">{fullLabel}</span>}
+						{finalLabel && <span className="label">{fullLabel}</span>}
 						<div className={classNames("content", {prefix, suffix})}>
 							{prefix && <span className="prefix">{prefix}</span>}
 							{input}
@@ -133,20 +135,20 @@ export default function TextFieldRender(props: TextFieldProps)
 				{trailingIcon}
 			</>
 		);
-	}, [fullLabel, input, label, leadingIcon, prefix, shape, suffix, trailingIcon]);
+	}, [fullLabel, input, finalLabel, leadingIcon, prefix, shape, suffix, trailingIcon]);
 
 	return (
-		<div className={classNames("TextField", props.type, {error}, `label-position-${labelPosition}`)}>
-			{labelPosition !== "inside" && fullLabel && <label className={classNames("label", labelPosition)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
+		<div className={classNames("TextField", props.type, {error}, `label-position-${labelContext?.placement ?? "inside"}`)}>
+			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 			<div className="container">
 				{shape === "filled" ?
 				(
-					<FilledField label={labelPosition === "inside" ? fullLabel : undefined} filled={filled || !!props.prefix} focus={focus} error={!!error} density={density} className={classNames({leadingIcon, trailingIcon})}>
+					<FilledField label={!labelContext?.placement ? fullLabel : undefined} filled={filled || !!props.prefix} focus={focus} error={!!error} density={density} className={classNames({leadingIcon, trailingIcon})}>
 						{content}
 					</FilledField>
 				) :
 				(
-					<OutlinedField label={labelPosition === "inside" ? fullLabel : undefined} filled={filled || !!props.prefix} focus={focus} error={!!error} density={density} className={classNames({leadingIcon, trailingIcon})}>
+					<OutlinedField label={!labelContext?.placement ? fullLabel : undefined} filled={filled || !!props.prefix} focus={focus} error={!!error} density={density} className={classNames({leadingIcon, trailingIcon})}>
 						{content}
 					</OutlinedField>
 				)}

@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import OrderedCollection, {type OrderedCollectionChildData} from "../../misc/OrderedCollection";
 import Theme from "../Theme";
 import TextField, {type TextFieldProps} from "./index";
+import Label from "@components/Label";
 
 const roots: Root[] = [];
 const rootsByContainer = new WeakMap<HTMLElement, Root>();
@@ -68,10 +69,10 @@ describe("TextField label", () =>
 		expect(container.querySelector("label")).toBeNull();
 	});
 
-	it("renders an associated label above the field and focuses the input when clicked", () =>
+	it.each(["top", "bottom", "start", "end"] as const)("renders an associated label %s the field and focuses the input when clicked", (labelPlacement) =>
 	{
-		const container = render(<TextField id="name-input" label="Name" labelPosition="above"/>);
-		const label = container.querySelector("label.label.above") as HTMLLabelElement;
+		const container = render(<Label label="Name" placement={labelPlacement}><TextField id="name-input"/></Label>);
+		const label = container.querySelector("label.label." + labelPlacement) as HTMLLabelElement;
 		const input = container.querySelector("input")!;
 
 		expect(label.htmlFor).toBe("name-input");
@@ -82,12 +83,12 @@ describe("TextField label", () =>
 		expect(document.activeElement).toBe(input);
 	});
 
-	it.each(["inline", "above"] as const)("renders a %s label outside the field", labelPosition =>
+	it.each(["top", "bottom", "start", "end"] as const)("renders a %s label outside the field", labelPlacement =>
 	{
-		const container = render(<TextField label="Email" labelPosition={labelPosition}/>);
+		const container = render(<Label label="Email" placement={labelPlacement}><TextField/></Label>);
 		const label = container.querySelector("label")!;
 
-		expect(label.classList.contains(labelPosition)).toBe(true);
+		expect(label.classList.contains(labelPlacement)).toBe(true);
 		expect(label.htmlFor).toBe(container.querySelector("input")?.id);
 	});
 
