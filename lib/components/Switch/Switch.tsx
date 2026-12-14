@@ -36,7 +36,7 @@ export default function Switch(props: SwitchProps)
 
 	return (
 		<div className={classNames("Switch", {selected}, `label-position-${labelPlacement}`, props.className)}>
-			{fullLabel && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{fullLabel}</label>}
+			{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{fullLabel}</label>}
 			<div
 				className={classNames("container", {selected, disabled: props.disabled})}
 				tabIndex={!props.disabled ? 0 : -1}
@@ -61,6 +61,7 @@ export default function Switch(props: SwitchProps)
 					<Transitionable value={iconView}/>
 				</div>
 			</div>
+			{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={() => inputRef.current?.click()}>{fullLabel}</label>}
 		</div>
 	);
 }

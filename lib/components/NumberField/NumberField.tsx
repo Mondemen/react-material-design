@@ -236,7 +236,7 @@ export default function NumberFieldRender(props: NumberFieldProps)
 
 	return (
 		<div className={classNames("TextField", "NumberField", {error}, `label-position-${labelContext?.placement ?? "inside"}`)}>
-			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
+			{fullLabel && labelContext?.placement && labelContext.placement !== "end" && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 			<div className="container">
 				{shape === "filled" ?
 				(
@@ -253,6 +253,7 @@ export default function NumberFieldRender(props: NumberFieldProps)
 					<div className="message">{supportMessage}</div>
 				</div>}
 			</div>
+			{fullLabel && labelContext?.placement && labelContext.placement === "end" && <label className={classNames("label", labelContext.placement)} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 		</div>
 	);
 }

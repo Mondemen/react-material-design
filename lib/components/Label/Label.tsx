@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type PropsWithChildren } from "react";
 
-interface LabelContext
+export interface LabelContext
 {
 	label?: string,
 	placement?: "top" | "bottom" | "start" | "end",

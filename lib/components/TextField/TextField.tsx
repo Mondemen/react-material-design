@@ -139,7 +139,7 @@ export default function TextFieldRender(props: TextFieldProps)
 
 	return (
 		<div className={classNames("TextField", props.type, {error}, `label-position-${labelContext?.placement ?? "inside"}`)}>
-			{labelContext?.placement && fullLabel && <label className={classNames("label", labelContext.placement, {error})} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
+			{fullLabel && labelContext?.placement && labelContext.placement !== "end" && <label className={classNames("label", labelContext.placement, {error})} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 			<div className="container">
 				{shape === "filled" ?
 				(
@@ -157,6 +157,7 @@ export default function TextFieldRender(props: TextFieldProps)
 					{(props.maxLength && isCounter) && <div className="counter">{counter} / {props.maxLength}</div>}
 				</div>}
 			</div>
+			{fullLabel && labelContext?.placement && labelContext.placement === "end" && <label className={classNames("label", labelContext.placement, {error})} htmlFor={inputId} onClick={() => ref.current?.focus()}>{fullLabel}</label>}
 		</div>
 	);
 }
