@@ -92,6 +92,7 @@ describe("Button", () =>
 		const button = container.querySelector<HTMLButtonElement>("button")!;
 
 		expect(button.classList.contains("selected")).toBe(false);
+		expect(button.hasAttribute("defaultselected")).toBe(false);
 		act(() => button.click());
 		expect(onClick).toHaveBeenCalledOnce();
 		expect(onSelected).toHaveBeenCalledWith(true);

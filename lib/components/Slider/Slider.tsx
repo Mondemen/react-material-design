@@ -50,6 +50,34 @@ type SliderPositionName =
 	| "positiveInactiveTrack"
 	| "endInactiveTrack";
 
+const sliderCustomProps =
+[
+	"type",
+	"orientation",
+	"size",
+	"valueIndicator",
+	"stopIndicator",
+	"disabled",
+	"min",
+	"max",
+	"step",
+	"value",
+	"onValueChange",
+	"startValue",
+	"endValue",
+	"onStartValueChange",
+	"onEndValueChange"
+];
+
+function getSliderRootProps(props: SliderProps): React.HTMLAttributes<HTMLDivElement>
+{
+	const rootProps = {...props} as Record<string, unknown>;
+
+	for (const prop of sliderCustomProps)
+		delete rootProps[prop];
+	return (rootProps as React.HTMLAttributes<HTMLDivElement>);
+}
+
 function listPossibleValues(min: number, max: number, step: number, fromMiddle = false)
 {
 	const result: number[] = [];
@@ -121,7 +149,8 @@ export default function Slider(props: SliderProps)
 	const step = props.step ?? (type === "centered" ? 2 : 1);
 	const rangeProps = props.type === "range" ? props : undefined;
 	const singleProps = props.type !== "range" ? props : undefined;
-	const {size, valueIndicator = true, stopIndicator = false, disabled = false, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...rootProps} = props;
+	const {size, valueIndicator = true, stopIndicator = false, disabled = false, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy} = props;
+	const rootProps = getSliderRootProps(props);
 	const orientation = type === "range" ? "horizontal" : (props.orientation ?? "horizontal");
 	const [startValue, setStartValue] = useControllableValue(rangeProps?.startValue ?? singleProps?.value, rangeProps ? rangeProps.onStartValueChange : singleProps?.onValueChange, type === "centered" ? 0 : min);
 	const [endValue, setEndValue] = useControllableValue(rangeProps?.endValue, rangeProps?.onEndValueChange, max);

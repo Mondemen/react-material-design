@@ -193,6 +193,7 @@ describe("Slider", () =>
 			/>
 		);
 		const [start, end] = container.querySelectorAll<HTMLElement>('[role="slider"]');
+		const slider = container.querySelector<HTMLElement>(".Slider")!;
 
 		act(() => start.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true, cancelable: true})));
 		act(() => end.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft", bubbles: true, cancelable: true})));
@@ -201,6 +202,8 @@ describe("Slider", () =>
 		expect(onEndValueChange).toHaveBeenCalledWith(70);
 		expect(start.getAttribute("aria-valuemax")).toBe("75");
 		expect(end.getAttribute("aria-valuemin")).toBe("25");
+		expect(slider.hasAttribute("startvalue")).toBe(false);
+		expect(slider.hasAttribute("endvalue")).toBe(false);
 	});
 
 	it("labels both range handles and limits their keyboard movement", () =>

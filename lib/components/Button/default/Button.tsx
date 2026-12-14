@@ -25,6 +25,7 @@ export const CommonButtonNativeProps =
 	"emphasized",
 	"selectable",
 	"selected",
+	"defaultSelected",
 	"onSelected"
 ]
 
