@@ -48,7 +48,7 @@ export default function Switch(props: SwitchProps)
 					ref={inputRef}
 					id={inputId}
 					type="checkbox"
-					selected={selected}
+					checked={selected}
 					className="field"
 					onChange={event =>
 					{
