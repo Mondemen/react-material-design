@@ -22,7 +22,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> & Partial<OrderedCollectionChildData>)
 {
 	const {orderedCollectionName, checked: checkedExternal, defaultChecked = false, onValueChange, onLoaded, children, labelContext, ...inputProps} = props;
-	const {label, placement: labelPlacement = "start"} = labelContext ?? {};
+	const {label, placement: labelPlacement = "end"} = labelContext ?? {};
 	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;

@@ -33,6 +33,7 @@ export default defineConfig((config) =>
 		Toolbar: resolve(import.meta.dirname, "lib/components/Toolbar/index"),
 		Tooltip: resolve(import.meta.dirname, "lib/components/Tooltip/index"),
 		Typography: resolve(import.meta.dirname, "lib/components/Typography/index"),
+		Checkbox: resolve(import.meta.dirname, "lib/components/Checkbox/index"),
 
 		// Layout
 		Accordion: resolve(import.meta.dirname, "lib/layouts/Accordion/index"),
