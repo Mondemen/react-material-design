@@ -30,6 +30,8 @@ import Container from "../lib/layouts/Container";
 import Accordion from "../lib/layouts/Accordion";
 import Typography from "@components/Typography";
 import Switch from "@components/Switch";
+import Label from "@components/Label";
+import Checkbox from "@components/Checkbox";
 
 export default function App()
 {
@@ -42,7 +44,7 @@ export default function App()
 	{
 		// console.log("RESIZE DIV");
 	}, []));
-	const [selectedButton, setSelectedButton] = useState(false);
+	// const [selectedButton, setSelectedBu	tton] = useState(false);
 	const [textValue, setTextValue] = useState("");
 	const [numberValue, setNumberValue] = useState(NaN);
 	const [value, setValue] = useState<(string | number)[]>([]);
@@ -139,14 +141,13 @@ export default function App()
 						<Accordion title="Test 3" contentPadding>
 							Content 3
 						</Accordion>
-						<Container spacing={1.5}>
-							<Button label={"Button"} selectable selected={selectedButton} onSelected={setSelectedButton}/>
-							<TextField label="TextField label" labelPosition="inline" placeholder="test" shape="outlined" value={textValue} onValueChange={setTextValue}/>
-							<NumberField label="NumberField label" labelPosition="inline" shape="outlined" value={numberValue} onValueChange={setNumberValue}/>
-							<Select
+						<form>
+						<Container spacing={1.5} contentPadding>
+							<Button label={"Button"} /* selectable selected={selectedButton} onSelected={setSelectedButton} *//>
+							<Label label="TextField label" placement="start"><TextField required placeholder="test" shape="outlined" value={textValue} onValueChange={setTextValue}/></Label>
+							<Label label="NumberField label" placement="start"><NumberField shape="outlined" value={numberValue} onValueChange={setNumberValue}/></Label>
+							<Label label="Select label" placement="start"><Select
 								// shape="filled"
-								label="Test"
-								labelPosition="inline"
 								multiple
 								clearable
 								required
@@ -156,11 +157,16 @@ export default function App()
 								<Option value="test3"/>
 								<Option value="test4"/>
 								<Option value="test5"/>
-							</Select>
-							<Switch label="Switch label" selected/>
-							<Switch label="Switch label 2"/>
-							<Switch label="Switch label 3" disabled selected/>
+							</Select></Label>
+							<Label label="Switch label"><Switch selected/></Label>
+							<Label label="Switch label 2"><Switch/></Label>
+							<Label label="Switch label 3"><Switch disabled selected/></Label>
+							<Label label="Checkbox label 3" placement="end"><Checkbox>
+								<Label label="Child 1" placement="end"><Checkbox/></Label>
+								<Label label="Child 2" placement="end"><Checkbox defaultChecked/></Label>
+							</Checkbox></Label>
 						</Container>
+						</form>
 			 			<Menu>
 			 				<MenuItem text={"Test 1"}/>
 			 				<MenuItem text={"Test 2"}>

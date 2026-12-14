@@ -1,0 +1,90 @@
+@use "../../style" as theme;
+
+:root
+{
+	/* Checkbox */
+		/* Enabled */
+			/* Container */
+				@include theme.saveComponentValue(checkbox-container-size, 18px);
+				@include theme.saveComponentToken(checkbox-unselected-outline-color, color-on-surface-variant);
+				@include theme.saveComponentValue(checkbox-unselected-outline-width, 2px);
+				@include theme.saveComponentToken(checkbox-selected-container-color, color-primary);
+				@include theme.saveComponentValue(checkbox-selected-outline-width, 0px);
+				@include theme.saveComponentToken(checkbox-unselected-error-outline-color, color-error);
+				@include theme.saveComponentToken(checkbox-selected-error-container-color, color-error);
+			/* Icon */
+				@include theme.saveComponentValue(checkbox-icon-size, 18px);
+				@include theme.saveComponentToken(checkbox-selected-icon-color, color-on-primary);
+				@include theme.saveComponentToken(checkbox-selected-error-icon-color, color-on-error);
+			/* State layer */
+				@include theme.saveComponentValue(checkbox-state-layer-size, 40px);
+				@include theme.saveComponentToken(checkbox-state-layer-shape, shape-corner-full);
+		/* Disabled */
+			/* Container */
+				@include theme.saveComponentToken(checkbox-unselected-disabled-outline-color, color-on-surface);
+				@include theme.saveComponentValue(checkbox-unselected-disabled-outline-width, 2px);
+				@include theme.saveComponentValue(checkbox-unselected-disabled-container-opacity, 38%);
+				@include theme.saveComponentToken(checkbox-selected-disabled-container-color, color-on-surface);
+				@include theme.saveComponentValue(checkbox-selected-disabled-container-opacity, 38%);
+				@include theme.saveComponentValue(checkbox-selected-disabled-container-outline-width, 0px);
+			/* Icon */
+				@include theme.saveComponentToken(checkbox-selected-disabled-icon-color, color-surface);
+		/* Hovered */
+			/* Container */
+				@include theme.saveComponentToken(checkbox-unselected-hover-outline-color, color-on-surface);
+				@include theme.saveComponentValue(checkbox-unselected-hover-outline-width, 2px);
+				@include theme.saveComponentToken(checkbox-selected-hover-container-color, color-primary);
+				@include theme.saveComponentValue(checkbox-selected-hover-outline-width, 0px);
+				@include theme.saveComponentToken(checkbox-unselected-error-hover-outline-color, color-error);
+				@include theme.saveComponentToken(checkbox-selected-error-hover-container-color, color-error);
+			/* State layer */
+				@include theme.saveComponentToken(checkbox-selected-hover-state-layer-color, color-primary);
+				@include theme.saveComponentToken(checkbox-selected-hover-state-layer-opacity, state-hover-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-unselected-hover-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(checkbox-unselected-hover-state-layer-opacity, state-hover-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-error-hover-state-layer-color, color-error);
+				@include theme.saveComponentToken(checkbox-error-hover-state-layer-opacity, state-hover-state-layer-opacity);
+			/* Icon */
+				@include theme.saveComponentToken(checkbox-selected-hover-icon-color, color-on-primary);
+				@include theme.saveComponentToken(checkbox-selected-error-hover-icon-color, color-on-error);
+		/* Focused */
+			/* Focus indicator */
+				@include theme.saveComponentToken(checkbox-focus-indicator-color, color-secondary);
+				@include theme.saveComponentToken(checkbox-focus-indicator-thickness, state-focus-indicator-thickness);
+				@include theme.saveComponentToken(checkbox-focus-indicator-outline-offset, state-focus-indicator-outer-offset);
+			/* Container */
+				@include theme.saveComponentToken(checkbox-unselected-focus-outline-color, color-on-surface);
+				@include theme.saveComponentValue(checkbox-unselected-focus-outline-width, 2px);
+				@include theme.saveComponentToken(checkbox-selected-focus-container-color, color-primary);
+				@include theme.saveComponentValue(checkbox-selected-focus-outline-width, 0px);
+				@include theme.saveComponentToken(checkbox-unselected-error-focus-outline-color, color-error);
+				@include theme.saveComponentToken(checkbox-selected-error-focus-container-color, color-error);
+			/* State layer */
+				@include theme.saveComponentToken(checkbox-error-focus-state-layer-opacity, state-focus-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-selected-focus-state-layer-color, color-primary);
+				@include theme.saveComponentToken(checkbox-selected-focus-state-layer-opacity, state-focus-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-unselected-focus-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(checkbox-unselected-focus-state-layer-opacity, state-focus-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-error-focus-state-layer-color, color-error);
+			/* Icon */
+				@include theme.saveComponentToken(checkbox-selected-focus-icon-color, color-on-primary);
+				@include theme.saveComponentToken(checkbox-selected-error-focus-icon-color, color-on-error);
+		/* Pressed (ripple) */
+			/* Container */
+				@include theme.saveComponentToken(checkbox-unselected-pressed-outline-color, color-on-surface);
+				@include theme.saveComponentValue(checkbox-unselected-pressed-outline-width, 2px);
+				@include theme.saveComponentToken(checkbox-selected-pressed-container-color, color-primary);
+				@include theme.saveComponentValue(checkbox-selected-pressed-outline-width, 0px);
+				@include theme.saveComponentToken(checkbox-unselected-error-pressed-outline-color, color-error);
+				@include theme.saveComponentToken(checkbox-selected-error-pressed-container-color, color-error);
+			/* State layer */
+				@include theme.saveComponentToken(checkbox-unselected-pressed-state-layer-color, color-primary);
+				@include theme.saveComponentToken(checkbox-unselected-pressed-state-layer-opacity, state-pressed-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-selected-pressed-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(checkbox-selected-pressed-state-layer-opacity, state-pressed-state-layer-opacity);
+				@include theme.saveComponentToken(checkbox-error-pressed-state-layer-color, color-error);
+				@include theme.saveComponentToken(checkbox-error-pressed-state-layer-opacity, state-pressed-state-layer-opacity);
+			/* Icon */
+				@include theme.saveComponentToken(checkbox-selected-pressed-icon-color, color-on-primary);
+				@include theme.saveComponentToken(checkbox-selected-error-pressed-icon-color, color-on-error);
+}
