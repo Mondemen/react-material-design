@@ -12,8 +12,19 @@ export default defineConfig({
 	},
 	test: {
 		environment: "jsdom",
-		server: {
-			deps: {
+		api: {
+			host: "0.0.0.0",
+			port: 5120
+		},
+		coverage:
+		{
+			provider: "v8"
+		},
+		server:
+		{
+
+			deps:
+			{
 				inline: ["@material/material-color-utilities"]
 			}
 		}
