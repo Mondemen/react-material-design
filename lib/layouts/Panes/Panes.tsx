@@ -184,7 +184,9 @@ export default function Panes(props: PanesProps)
 			if (!leftPanel || !rightPanel || !containerSize)
 				return;
 			event.preventDefault();
-			event.currentTarget.setPointerCapture(event.pointerId);
+			try
+			{event.currentTarget.setPointerCapture(event.pointerId)}
+			catch {}
 			dragRef.current =
 			{
 				leftId,

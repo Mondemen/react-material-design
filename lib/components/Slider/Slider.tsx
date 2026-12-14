@@ -193,7 +193,11 @@ export default function Slider(props: SliderProps)
 			activeHandle.current = Math.abs(pointerValue - finalStartValue) <= Math.abs(pointerValue - finalEndValue) ? "start" : "end";
 		}
 		if (event.currentTarget instanceof Element && typeof event.currentTarget.setPointerCapture === "function")
-			event.currentTarget.setPointerCapture(event.pointerId);
+		{
+			try
+			{event.currentTarget.setPointerCapture(event.pointerId)}
+			catch {}
+		}
 		setFocusHandle(activeHandle.current);
 		onPointerMove(event, false);
 	}, [disabled, finalEndValue, finalStartValue, max, min, onPointerMove, orientation, type]);
