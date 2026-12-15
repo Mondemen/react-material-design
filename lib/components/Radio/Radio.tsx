@@ -63,7 +63,7 @@ export default function Radio<V extends string | number = string>(props: RadioPr
 	});
 
 	return (
-		<div className={classNames("Radio", {checked, error}, `label-position-${labelPlacement}`, props.className)}>
+		<div className={classNames("Radio", {checked, error, disabled: props.disabled}, `label-position-${labelPlacement}`, props.className)}>
 			{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
 			<div
 				className={classNames("container", {checked, disabled: props.disabled, error})}

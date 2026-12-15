@@ -7,6 +7,12 @@
 	row-gap: theme.applySystemToken(measurement-space250);
 	vertical-align: middle;
 
+	&.disabled >.content >.label
+	{
+		color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 38%);
+		cursor: not-allowed;
+	}
+
 	&.label-position-top >.content
 	{flex-direction: column}
 	&.label-position-bottom >.content
@@ -198,19 +204,17 @@
 			&.disabled
 			{
 				cursor: not-allowed;
-				background-color: theme.applyComponentColorOpacityToken(checkbox-disabled-unselected-track, theme.applyComponentToken(checkbox-disabled-unselected-container-color), theme.applyComponentToken(checkbox-disabled-track-opacity, 1));
-				border-color: theme.applyComponentColorOpacityToken(checkbox-disabled-unselected-outline, theme.applyComponentToken(checkbox-disabled-unselected-outline-color), theme.applyComponentToken(checkbox-disabled-track-opacity, 1));
-
-				>.Transitionable >.value >.Icon
-				{color: theme.applyComponentColorOpacityToken(checkbox-disabled-unselected-icon, theme.applyComponentToken(checkbox-disabled-unselected-icon-color), theme.applyComponentToken(checkbox-disabled-unselected-icon-opacity, 1))}
+				background-color: transparent;
+				border-width: theme.applyComponentToken(checkbox-unselected-disabled-outline-width);
+				border-color: rgba(from theme.applyComponentToken(checkbox-unselected-disabled-outline-color) r g b / theme.applyComponentToken(checkbox-unselected-disabled-container-opacity));
 
 				&.checked
 				{
-					background-color: theme.applyComponentColorOpacityToken(checkbox-disabled-selected-track, theme.applyComponentToken(checkbox-disabled-selected-container-color), theme.applyComponentToken(checkbox-disabled-track-opacity, 1));
-					border-color: theme.applyComponentColorOpacityToken(checkbox-disabled-selected-track, theme.applyComponentToken(checkbox-disabled-selected-container-color), theme.applyComponentToken(checkbox-disabled-track-opacity, 1));
-
+					background-color: rgba(from theme.applyComponentToken(checkbox-selected-disabled-container-color) r g b / theme.applyComponentToken(checkbox-selected-disabled-container-opacity));
+					border-width: theme.applyComponentToken(checkbox-selected-disabled-container-outline-width);
+					border-color: transparent;
 					>.Transitionable >.value >.Icon
-					{color: theme.applyComponentColorOpacityToken(checkbox-disabled-selected-icon, theme.applyComponentToken(checkbox-disabled-selected-icon-color), theme.applyComponentToken(checkbox-disabled-selected-icon-opacity, 1))}
+					{color: theme.applyComponentToken(checkbox-selected-disabled-icon-color);}
 				}
 			}
 		}

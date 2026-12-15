@@ -165,9 +165,15 @@ describe("Radio", () =>
 	{
 		const onChange = vi.fn();
 		const onValueChange = vi.fn();
-		const container = render(<Radio disabled onChange={onChange} onValueChange={onValueChange}/>);
+		const container = render(
+			<Label label="Disabled option" placement="end">
+				<Radio disabled onChange={onChange} onValueChange={onValueChange}/>
+			</Label>
+		);
 		const radioContainer = container.querySelector<HTMLElement>(".container")!;
 		const input = container.querySelector<HTMLInputElement>("input")!;
+		const radio = container.querySelector<HTMLElement>(".Radio")!;
+		const label = container.querySelector<HTMLLabelElement>("label")!;
 
 		act(() =>
 		{
@@ -178,6 +184,8 @@ describe("Radio", () =>
 		expect(input.checked).toBe(false);
 		expect(radioContainer.tabIndex).toBe(-1);
 		expect(radioContainer.getAttribute("aria-disabled")).toBe("true");
+		expect(radio.classList.contains("disabled")).toBe(true);
+		expect(label.classList.contains("end")).toBe(true);
 		expect(onChange).not.toHaveBeenCalled();
 		expect(onValueChange).not.toHaveBeenCalled();
 	});

@@ -176,13 +176,21 @@ describe("Checkbox", () =>
 	{
 		const onChange = vi.fn();
 		const onValueChange = vi.fn();
-		const container = render(<Checkbox disabled onChange={onChange} onValueChange={onValueChange}/>);
+		const container = render(
+			<Label label="Disabled option" placement="end">
+				<Checkbox disabled onChange={onChange} onValueChange={onValueChange}/>
+			</Label>
+		);
 		const checkboxContainer = container.querySelector<HTMLElement>(".container")!;
 		const input = container.querySelector<HTMLInputElement>("input")!;
+		const checkbox = container.querySelector<HTMLElement>(".Checkbox")!;
+		const label = container.querySelector<HTMLLabelElement>("label")!;
 
 		expect(checkboxContainer.tabIndex).toBe(-1);
 		expect(checkboxContainer.classList.contains("disabled")).toBe(true);
 		expect(checkboxContainer.getAttribute("aria-disabled")).toBe("true");
+		expect(checkbox.classList.contains("disabled")).toBe(true);
+		expect(label.classList.contains("end")).toBe(true);
 
 		act(() =>
 		{
@@ -292,6 +300,55 @@ describe("Checkbox", () =>
 		act(() => parentContainer.click());
 		expect(Array.from(parent.querySelectorAll<HTMLInputElement>(".children input")).every(input => !input.checked)).toBe(true);
 		expect(parentContainer.getAttribute("aria-checked")).toBe("false");
+	});
+
+	it("ignores disabled child checkboxes in the parent state", () =>
+	{
+		const container = render(
+			<Checkbox>
+				<Label label="Enabled" placement="end"><Checkbox /></Label>
+				<Label label="Disabled checked" placement="end"><Checkbox disabled defaultChecked /></Label>
+			</Checkbox>
+		);
+		const parent = container.querySelector<HTMLElement>(":scope > .Checkbox")!;
+		const parentContainer = parent.querySelector<HTMLElement>(":scope > .content > .container")!;
+		const childInputs = Array.from(parent.querySelectorAll<HTMLInputElement>(".children input"));
+
+		expect(childInputs).toHaveLength(2);
+		expect(childInputs[0].disabled).toBe(false);
+		expect(childInputs[1].disabled).toBe(true);
+		expect(childInputs[1].checked).toBe(true);
+		expect(parentContainer.getAttribute("aria-checked")).toBe("false");
+
+		act(() => parentContainer.click());
+
+		expect(childInputs[0].checked).toBe(true);
+		expect(childInputs[1].checked).toBe(true);
+		expect(parentContainer.getAttribute("aria-checked")).toBe("true");
+
+		act(() => parentContainer.click());
+
+		expect(childInputs[0].checked).toBe(false);
+		expect(childInputs[1].checked).toBe(true);
+		expect(parentContainer.getAttribute("aria-checked")).toBe("false");
+	});
+
+	it("does not change disabled children when toggling the parent", () =>
+	{
+		const container = render(
+			<Checkbox>
+				<Label label="Disabled unchecked" placement="end"><Checkbox disabled /></Label>
+				<Label label="Enabled" placement="end"><Checkbox /></Label>
+			</Checkbox>
+		);
+		const parentContainer = container.querySelector<HTMLElement>(".Checkbox > .content > .container")!;
+		const childInputs = Array.from(container.querySelectorAll<HTMLInputElement>(".children input"));
+
+		act(() => parentContainer.click());
+
+		expect(childInputs[0].checked).toBe(false);
+		expect(childInputs[1].checked).toBe(true);
+		expect(parentContainer.getAttribute("aria-checked")).toBe("true");
 	});
 });
 

@@ -7,6 +7,12 @@
 	column-gap: theme.applySystemToken(measurement-space200);
 	vertical-align: middle;
 
+	&.disabled >.label
+	{
+		color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 38%);
+		cursor: not-allowed;
+	}
+
 	&.label-position-top
 	{flex-direction: column}
 	&.label-position-bottom

@@ -29,18 +29,23 @@ export default function CheckboxChildren(props: CheckboxChildrenProps)
 		{
 			const newValues = new Map(values);
 
-			for (const [id] of newValues)
-				newValues.set(id, checked);
+			for (const child of props.children)
+			{
+				if (!child.disabled)
+					newValues.set(child.id, checked);
+			}
 			return (newValues);
 		})
-	}), []);
+	}), [props.children]);
 
 	useIsomorphicLayoutEffect(() =>
 	{
-		const valueList = [...values.values()];
+		const valueList = props.children.filter(child => !child.disabled).map(child => values.get(child.id) ?? child.defaultChecked ?? child.checked ?? false);
 
 		if (!props.children.length)
 			return;
+		if (!valueList.length)
+			return (props.onValueChange?.(false));
 		if (valueList.every(value => value))
 			props.onValueChange?.(true);
 		else if (valueList.some(value => value))

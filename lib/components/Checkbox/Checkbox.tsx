@@ -48,7 +48,7 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 	}, [checked]);
 
 	return (
-		<div className={classNames("Checkbox", {checked, error}, `label-position-${labelPlacement}`, props.className)}>
+		<div className={classNames("Checkbox", {checked, error, disabled: props.disabled}, `label-position-${labelPlacement}`, props.className)}>
 			<div className="content">
 				{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
 				<div
