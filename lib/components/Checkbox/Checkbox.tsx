@@ -11,7 +11,7 @@ import { useId, useRef, useState, type InputHTMLAttributes, type PropsWithChildr
 
 import "./style.scss";
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value">
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type">
 {
 	checked?: boolean,
 	onValueChange?: (checked: boolean) => void,
@@ -101,7 +101,6 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 							props.onInvalid?.(event);
 							event.currentTarget.focus();
 						}}
-						style={props.style}
 					/>
 					<Transitionable value={checked ? <Icon className="icon" name={checked !== "indeterminate" ? "check" : "check_indeterminate_small"}/> : null}/>
 				</div>
@@ -109,7 +108,6 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 				{error && <span>{error}</span>}
 			</div>
 			<CheckboxChildren ref={childrenRef} onValueChange={setCheckedChildren} children={contentProps}/>
-			{/* {!!contentProps.length && <div className="children">{contentProps.map(props => <CheckboxRender key={props.id} {...props}/>)}</div>} */}
 			<OrderedCollection<CheckboxProps> name="Toolbar" childName="Checkbox" onChildrenChange={setContentProps} compareChild={shallowEqual}>{children}</OrderedCollection>
 		</div>
 	);
