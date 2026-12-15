@@ -164,14 +164,20 @@ export default function App()
 							<Label label="Switch label 3"><Switch disabled selected/></Label>
 							<Label label="Checkbox label 3" placement="end"><Checkbox>
 								<Label label="Child 1" placement="end"><Checkbox/></Label>
-								<Label label="Child 2" placement="end"><Checkbox defaultChecked/></Label>
+								<Label label="Checkbox label 3" placement="end"><Checkbox>
+									<Label label="Child 1.1" placement="end"><Checkbox/></Label>
+									<Label label="Child 1.2" placement="end"><Checkbox defaultChecked/></Label>
+									<Label label="Child 1.3" placement="end"><Checkbox disabled/></Label>
+								</Checkbox></Label>
 							</Checkbox></Label>
-							<Label label="Radio 1"><Radio id="test" name="test" value="test1" onValueChange={checked => console.log("test1 CHECKED", checked)} defaultChecked/></Label>
-							<Label label="Radio 2"><Radio id="test" name="test" value="test2" onValueChange={checked => console.log("test2 CHECKED", checked)}/></Label>
-							<RadioGroup name="radio-test" defaultValue="test1" onValueChange={value => console.log("RADIO VALUE CHANGE", value)}>
-								<Label label="Radio test 1"><Radio value="test1" onValueChange={checked => console.log("test1 CHECKED", checked)}/></Label>
-								<Label label="Radio test 2"><Radio value="test2" onValueChange={checked => console.log("test2 CHECKED", checked)}/></Label>
+							<Label label="Radio 1"><Radio id="test" name="test" value="test1" required/></Label>
+							<Label label="Radio 2"><Radio id="test" name="test" value="test2" required/></Label>
+							<RadioGroup label="Test" required name="radio-test">
+								<Label label="Radio test 1"><Radio value="test1"/></Label>
+								<Label label="Radio test 2"><Radio value="test2"/></Label>
+								<Label label="Radio test 3"><Radio value="test3" disabled/></Label>
 							</RadioGroup>
+							<Button label="Envoyer" type="submit"/>
 						</Container>
 						</form>
 			 			<Menu>
