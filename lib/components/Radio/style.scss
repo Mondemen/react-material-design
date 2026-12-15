@@ -18,6 +18,18 @@
 	&.label-position-end
 	{flex-direction: row}
 
+	&.error
+	{
+		>.label
+		{color: theme.applySystemToken(color-error)}
+
+		>.container >.Transitionable >.value >.Icon
+		{color: theme.applyComponentToken(radio-button-unselected-error-icon-color)}
+
+		&.checked >.container >.Transitionable >.value >.Icon
+		{color: theme.applyComponentToken(radio-button-selected-error-icon-color)}
+	}
+
 	>.label
 	{
 		@include theme.applySystemTypescaleTokens(body-small);
@@ -36,6 +48,12 @@
 		{padding-bottom: theme.applySystemToken(measurement-space100)}
 		&.bottom
 		{padding-top: theme.applySystemToken(measurement-space100)}
+	}
+
+	>.error-message
+	{
+		@include theme.applySystemTypescaleTokens(body-small);
+		color: theme.applySystemToken(color-error);
 	}
 
 	>.container
@@ -136,5 +154,35 @@
 				{color: theme.applyComponentColorOpacityToken(radio-button-disabled-selected-icon, theme.applyComponentToken(radio-button-disabled-selected-icon-color), theme.applyComponentToken(radio-button-disabled-selected-icon-opacity, 1))}
 			}
 		}
+	}
+}
+
+.RadioGroup
+{
+	display: flex;
+	flex-direction: column;
+	row-gap: theme.applySystemToken(measurement-space200);
+
+	>.label
+	{
+		@include theme.applySystemTypescaleTokens(body-small);
+		color: theme.applySystemToken(color-on-surface);
+		transition: theme.motion-spring-expressive-fast-effects((color));
+	}
+
+	&.error >:is(.label, .error-message)
+	{color: theme.applySystemToken(color-error)}
+
+	>.error-message
+	{
+		@include theme.applySystemTypescaleTokens(body-small);
+		color: theme.applySystemToken(color-error);
+	}
+
+	>.content
+	{
+		display: flex;
+		flex-direction: column;
+		row-gap: theme.applySystemToken(measurement-space250);
 	}
 }

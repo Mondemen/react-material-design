@@ -1,11 +1,11 @@
 import Icon from "@components/Icon";
 import { useLabelContext } from "@components/Label/Label";
+import { useInternalRadioGroup } from "@components/Radio/Group";
 import StateLayer from "@misc/StateLayer";
 import Transitionable from "@misc/Transitionable";
 import classNames from "classnames";
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { useDocumentEventListener } from "react-dom-event-hooks";
-import { useRadioGroup } from "@components/Radio/Group";
 
 import "./style.scss";
 
@@ -14,14 +14,15 @@ export interface RadioProps<V extends string | number = string> extends Omit<Inp
 	value?: V,
 	checked?: boolean,
 	onValueChange?: (checked: boolean) => void,
+	onInvalidMessage?: (validity: ValidityState, defaultMessage: string) => string
 }
 
 export default function Radio<V extends string | number = string>(props: RadioProps<V>)
 {
-	const {checked: checkedExternal, defaultChecked = false, value, name: nameExternal, onValueChange, ...inputProps} = props;
+	const {checked: checkedExternal, defaultChecked = false, value, name: nameExternal, onValueChange, onInvalidMessage, ...inputProps} = props;
 	const {label, placement: labelPlacement = "end"} = useLabelContext() ?? {};
 	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
-	const radioGroup = useRadioGroup<V>();
+	const radioGroup = useInternalRadioGroup<V>();
 	const name = radioGroup?.name ?? nameExternal;
 	const generatedId = useId();
 	const inputId = inputProps.id ?? generatedId;
@@ -29,7 +30,8 @@ export default function Radio<V extends string | number = string>(props: RadioPr
 	const [internalChecked, setInternalChecked] = useState(defaultChecked);
 	const standaloneChecked = checkedExternal ?? internalChecked;
 	const checked = radioGroup ? typeof value !== "undefined" && radioGroup.value === value : standaloneChecked;
-	const [error, setError] = useState<string>();
+	const [errorInternal, setError] = useState<string>();
+	const error = radioGroup ? radioGroup.error : errorInternal;
 	const previousCheckedRef = useRef(checked);
 
 	useEffect(() =>
@@ -61,10 +63,10 @@ export default function Radio<V extends string | number = string>(props: RadioPr
 	});
 
 	return (
-		<div className={classNames("Radio", {checked}, `label-position-${labelPlacement}`, props.className)}>
-			{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
+		<div className={classNames("Radio", {checked, error}, `label-position-${labelPlacement}`, props.className)}>
+			{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
 			<div
-				className={classNames("container", {checked, disabled: props.disabled})}
+				className={classNames("container", {checked, disabled: props.disabled, error})}
 				tabIndex={!props.disabled ? 0 : -1}
 				role="radio"
 				aria-checked={checked}
@@ -92,6 +94,7 @@ export default function Radio<V extends string | number = string>(props: RadioPr
 					id={inputId}
 					type="radio"
 					name={name}
+					required={radioGroup?.required ?? inputProps.required}
 					checked={!!checked}
 					value={value?.toString()}
 					className="field"
@@ -112,15 +115,15 @@ export default function Radio<V extends string | number = string>(props: RadioPr
 					onInvalid={event =>
 					{
 						event.preventDefault();
-						setError(event.currentTarget.validationMessage);
+						setError(onInvalidMessage?.(event.currentTarget.validity, event.currentTarget.validationMessage) ?? event.currentTarget.validationMessage);
 						props.onInvalid?.(event);
 						event.currentTarget.focus();
 					}}
 				/>
 				<Transitionable value={checked ? <Icon className="icon" name="radio_button_checked"/> :  <Icon className="icon" name="radio_button_unchecked"/>}/>
 			</div>
-			{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
-			{error && <span>{error}</span>}
+			{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
+			{!radioGroup && error && <span className="error-message">{error}</span>}
 		</div>
 	);
 }

@@ -32,6 +32,7 @@ import Typography from "@components/Typography";
 import Switch from "@components/Switch";
 import Label from "@components/Label";
 import Checkbox from "@components/Checkbox";
+import Radio, { RadioGroup } from "@components/Radio";
 
 export default function App()
 {
@@ -165,6 +166,12 @@ export default function App()
 								<Label label="Child 1" placement="end"><Checkbox/></Label>
 								<Label label="Child 2" placement="end"><Checkbox defaultChecked/></Label>
 							</Checkbox></Label>
+							<Label label="Radio 1"><Radio id="test" name="test" value="test1" onValueChange={checked => console.log("test1 CHECKED", checked)} defaultChecked/></Label>
+							<Label label="Radio 2"><Radio id="test" name="test" value="test2" onValueChange={checked => console.log("test2 CHECKED", checked)}/></Label>
+							<RadioGroup name="radio-test" defaultValue="test1" onValueChange={value => console.log("RADIO VALUE CHANGE", value)}>
+								<Label label="Radio test 1"><Radio value="test1" onValueChange={checked => console.log("test1 CHECKED", checked)}/></Label>
+								<Label label="Radio test 2"><Radio value="test2" onValueChange={checked => console.log("test2 CHECKED", checked)}/></Label>
+							</RadioGroup>
 						</Container>
 						</form>
 			 			<Menu>
