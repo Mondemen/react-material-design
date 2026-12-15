@@ -1,6 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { program } from "commander";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 type ValueUnit = "PERCENT" | "DIPS";
 
@@ -411,7 +412,10 @@ async function run(): Promise<void>
 		program.help({error: true});
 	output = await parseFile(source, options.tokens);
 	if (options.output)
+	{
+		await mkdir(path.dirname(options.output), {recursive: true});
 		await writeFile(options.output, `${output}\n`, "utf8");
+	}
 	else
 		process.stdout.write(`${output}\n`);
 }
