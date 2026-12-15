@@ -4,7 +4,7 @@
 {
 	display: inline-flex;
 	flex-direction: column;
-	row-gap: theme.applySystemToken(measurement-space300);
+	row-gap: theme.applySystemToken(measurement-space250);
 	vertical-align: middle;
 
 	&.label-position-top >.content
@@ -26,11 +26,19 @@
 		column-gap: theme.applySystemToken(measurement-space200);
 		vertical-align: middle;
 
+		>.error-message
+		{
+			@include theme.applySystemTypescaleTokens(body-small);
+			width: 100%;
+			color: theme.applySystemToken(color-error);
+		}
+
 		>.label
 		{
 			@include theme.applySystemTypescaleTokens(body-small);
 			color: theme.applySystemToken(color-on-surface);
 			cursor: pointer;
+			transition: theme.motion-spring-expressive-fast-effects((color));
 
 			&.error
 			{color: theme.applySystemToken(color-error)}
@@ -110,6 +118,24 @@
 				border-color: theme.applyComponentToken(checkbox-unselected-pressed-outline-color);
 			}
 
+			&.error:not(.disabled)
+			{
+				border-color: theme.applyComponentToken(checkbox-unselected-error-outline-color);
+
+				&:is(:hover, .hovered, .is-hovered):not(:focus-visible, :active, .dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-hover-outline-color);
+				}
+				&:focus-visible:not(:active, .dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-focus-outline-color);
+				}
+				&:active:not(.dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-pressed-outline-color);
+				}
+			}
+
 			&.checked
 			{
 				@include theme.forwardComponentToken(state-hover-state-layer-opacity, checkbox-selected-hover-state-layer-opacity);
@@ -142,6 +168,31 @@
 					background-color: theme.applyComponentToken(checkbox-selected-pressed-container-color);
 					border-color: theme.applyComponentToken(checkbox-selected-pressed-container-color);
 				}
+
+				&.error:not(.disabled)
+				{
+					background-color: theme.applyComponentToken(checkbox-selected-error-container-color);
+					border-color: theme.applyComponentToken(checkbox-selected-error-container-color);
+
+					>.Transitionable >.value >.Icon
+					{color: theme.applyComponentToken(checkbox-selected-error-icon-color);}
+
+					&:is(:hover, .hovered, .is-hovered):not(:focus-visible, :active, .dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-hover-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-hover-container-color);
+					}
+					&:focus-visible:not(:active, .dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-focus-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-focus-container-color);
+					}
+					&:active:not(.dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-pressed-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-pressed-container-color);
+					}
+				}
 			}
 
 			&.disabled
@@ -170,6 +221,6 @@
 		display: flex;
 		flex-direction: column;
 		margin-left: theme.applySystemToken(measurement-space400);
-		gap: theme.applySystemToken(measurement-space300);
+		gap: theme.applySystemToken(measurement-space250);
 	}
 }

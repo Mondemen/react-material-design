@@ -223,6 +223,51 @@ describe("Checkbox", () =>
 		expect(container.querySelector(".Checkbox")?.querySelector(":scope > .content > span")).toBeNull();
 	});
 
+	it("uses onInvalidMessage for the validation message and applies the error style", () =>
+	{
+		const onInvalid = vi.fn();
+		const onInvalidMessage = vi.fn((validity: ValidityState, defaultMessage: string) =>
+		{
+			expect(validity.valueMissing).toBe(true);
+			expect(defaultMessage).not.toBe("");
+			return "Please accept this option";
+		});
+		const container = render(
+			<Label label="Accept terms" placement="end">
+				<Checkbox required onInvalid={onInvalid} onInvalidMessage={onInvalidMessage}/>
+			</Label>
+		);
+		const checkbox = container.querySelector<HTMLElement>(".Checkbox")!;
+		const checkboxContainer = container.querySelector<HTMLElement>(".container")!;
+		const input = container.querySelector<HTMLInputElement>("input")!;
+
+		act(() => input.dispatchEvent(new Event("invalid", {bubbles: false, cancelable: true})));
+
+		expect(onInvalidMessage).toHaveBeenCalledOnce();
+		expect(onInvalid).toHaveBeenCalledOnce();
+		expect(checkbox.classList.contains("error")).toBe(true);
+		expect(checkboxContainer.classList.contains("error")).toBe(true);
+		expect(container.querySelector(".error-message")?.textContent).toBe("Please accept this option");
+		expect(container.querySelector("label")?.classList.contains("error")).toBe(true);
+	});
+
+	it("clears the custom validation state after selection", () =>
+	{
+		const container = render(
+			<Checkbox required onInvalidMessage={() => "Please accept this option"} />
+		);
+		const checkboxContainer = container.querySelector<HTMLElement>(".container")!;
+		const input = container.querySelector<HTMLInputElement>("input")!;
+
+		act(() => input.dispatchEvent(new Event("invalid", {bubbles: false, cancelable: true})));
+		expect(container.querySelector(".error-message")?.textContent).toBe("Please accept this option");
+
+		act(() => checkboxContainer.click());
+
+		expect(container.querySelector(".Checkbox")?.classList.contains("error")).toBe(false);
+		expect(container.querySelector(".error-message")).toBeNull();
+	});
+
 	it("supports indeterminate state through child checkboxes", () =>
 	{
 		const container = render(

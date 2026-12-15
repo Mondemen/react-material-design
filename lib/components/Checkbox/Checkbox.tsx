@@ -16,12 +16,13 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 	checked?: boolean,
 	onValueChange?: (checked: boolean) => void,
 	onLoaded?: (checked: boolean) => void,
+	onInvalidMessage?: (validity: ValidityState, defaultMessage: string) => string,
 	labelContext?: LabelContext | null
 }
 
 export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> & Partial<OrderedCollectionChildData>)
 {
-	const {orderedCollectionName, checked: checkedExternal, defaultChecked = false, onValueChange, onLoaded, children, labelContext, ...inputProps} = props;
+	const {orderedCollectionName, checked: checkedExternal, defaultChecked = false, onValueChange, onLoaded, onInvalidMessage, children, labelContext, ...inputProps} = props;
 	const {label, placement: labelPlacement = "end"} = labelContext ?? {};
 	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
 	const generatedId = useId();
@@ -47,11 +48,11 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 	}, [checked]);
 
 	return (
-		<div className={classNames("Checkbox", {checked}, `label-position-${labelPlacement}`, props.className)}>
+		<div className={classNames("Checkbox", {checked, error}, `label-position-${labelPlacement}`, props.className)}>
 			<div className="content">
-				{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
+				{fullLabel && labelPlacement !== "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
 				<div
-					className={classNames("container", {checked, disabled: props.disabled})}
+					className={classNames("container", {checked, disabled: props.disabled, error})}
 					tabIndex={!props.disabled ? 0 : -1}
 					role="checkbox"
 					aria-checked={checked === "indeterminate" ? "mixed" : checked}
@@ -65,6 +66,7 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 							if (inputRef.current)
 								inputRef.current.indeterminate = false;
 							setChecked(true);
+							setError(undefined);
 						}
 						else
 							inputRef.current?.click();
@@ -97,15 +99,15 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 						onInvalid={event =>
 						{
 							event.preventDefault();
-							setError(event.currentTarget.validationMessage);
+							setError(onInvalidMessage?.(event.currentTarget.validity, event.currentTarget.validationMessage) ?? event.currentTarget.validationMessage);
 							props.onInvalid?.(event);
 							event.currentTarget.focus();
 						}}
 					/>
 					<Transitionable value={checked ? <Icon className="icon" name={checked !== "indeterminate" ? "check" : "check_indeterminate_small"}/> : null}/>
 				</div>
-				{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement)} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
-				{error && <span>{error}</span>}
+				{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
+				{error && <span className="error-message" role="alert">{error}</span>}
 			</div>
 			<CheckboxChildren ref={childrenRef} onValueChange={setCheckedChildren} children={contentProps}/>
 			<OrderedCollection<CheckboxProps> name="Toolbar" childName="Checkbox" onChildrenChange={setContentProps} compareChild={shallowEqual}>{children}</OrderedCollection>
