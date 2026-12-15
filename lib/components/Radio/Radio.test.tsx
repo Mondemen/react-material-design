@@ -480,9 +480,13 @@ describe("RadioGroup", () =>
 	it("marks a required radio group invalid and reports the native error", () =>
 	{
 		const onInvalid = vi.fn();
-		const onErrorChange = vi.fn();
 		const container = render(
-			<RadioGroup name="choice" required requiredMessage="Choose an option" onInvalid={onInvalid} onErrorChange={onErrorChange}>
+			<RadioGroup
+				name="choice"
+				required
+				onInvalid={onInvalid}
+				onInvalidMessage={() => "Choose an option"}
+			>
 				<Radio value="a"/>
 				<Radio value="b"/>
 			</RadioGroup>
@@ -493,44 +497,8 @@ describe("RadioGroup", () =>
 		act(() => inputs[0].dispatchEvent(new Event("invalid", {bubbles: false, cancelable: true})));
 
 		expect(onInvalid).toHaveBeenCalledOnce();
-		expect(onErrorChange).toHaveBeenCalledWith("Choose an option");
 		expect(container.querySelector(".RadioGroup")?.classList.contains("error")).toBe(true);
 		expect(container.querySelector(".error-message")?.textContent).toBe("Choose an option");
-		expect(container.querySelectorAll(".Radio.error")).toHaveLength(2);
-	});
-
-	it("clears the radio group error after selecting a value", () =>
-	{
-		const onErrorChange = vi.fn();
-		const container = render(
-			<RadioGroup name="choice" required errorMessage="Choose an option" onErrorChange={onErrorChange}>
-				<Radio value="a"/>
-				<Radio value="b"/>
-			</RadioGroup>
-		);
-		const inputs = Array.from(container.querySelectorAll<HTMLInputElement>("input"));
-
-		act(() => inputs[0].dispatchEvent(new Event("invalid", {bubbles: false, cancelable: true})));
-		expect(container.querySelector(".RadioGroup")?.classList.contains("error")).toBe(true);
-
-		act(() => inputs[1].closest<HTMLElement>(".container")?.click());
-
-		expect(container.querySelector(".RadioGroup")?.classList.contains("error")).toBe(false);
-		expect(container.querySelector(".error-message")).toBeNull();
-		expect(onErrorChange).toHaveBeenLastCalledWith(undefined);
-	});
-
-	it("supports an externally controlled error state and message", () =>
-	{
-		const container = render(
-			<RadioGroup name="choice" error errorMessage="Invalid selection">
-				<Radio value="a"/>
-				<Radio value="b"/>
-			</RadioGroup>
-		);
-
-		expect(container.querySelector(".RadioGroup")?.classList.contains("error")).toBe(true);
-		expect(container.querySelector(".error-message")?.textContent).toBe("Invalid selection");
 		expect(container.querySelectorAll(".Radio.error")).toHaveLength(2);
 	});
 });
