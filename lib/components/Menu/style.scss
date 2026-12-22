@@ -83,12 +83,6 @@
 		position: fixed;
 		z-index: 10000;
 	}
-	&.context-menu.visible
-	{
-		visibility: visible !important;
-		opacity: 1 !important;
-	}
-
 	&.standard-color
 	{
 		.MenuGroup

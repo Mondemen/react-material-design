@@ -25,35 +25,10 @@ export default function ContextMenuRender(props: ContextMenuProps)
 		event.stopPropagation();
 		if (!(event.currentTarget instanceof HTMLElement))
 			return;
-		const ownerDocument = event.currentTarget.ownerDocument;
 		triggerRef.current = event.currentTarget;
 		saveReference(createCursorVirtualElement(event, event.currentTarget));
 		setVisible(true);
 		setAutoUpdateEnabled(true);
-		for (const contextMenu of ownerDocument.querySelectorAll<HTMLElement>(".Menu.context-menu"))
-		{
-			contextMenu.style.setProperty("visibility", "visible", "important");
-			contextMenu.style.setProperty("opacity", "1", "important");
-		}
-		if (menuRef.current)
-		{
-			menuRef.current.style.setProperty("visibility", "visible", "important");
-			menuRef.current.style.opacity = "1";
-			menuRef.current.style.setProperty("opacity", "1", "important");
-		}
-		requestAnimationFrame(() =>
-		{
-			for (const contextMenu of ownerDocument.querySelectorAll<HTMLElement>(".Menu.context-menu"))
-			{
-				contextMenu.style.setProperty("visibility", "visible", "important");
-				contextMenu.style.setProperty("opacity", "1", "important");
-			}
-			if (menuRef.current)
-			{
-				menuRef.current.style.setProperty("visibility", "visible", "important");
-				menuRef.current.style.setProperty("opacity", "1", "important");
-			}
-		});
 	}, [saveReference, setAutoUpdateEnabled]);
 	const onClose = useCallback(() =>
 	{
@@ -66,11 +41,6 @@ export default function ContextMenuRender(props: ContextMenuProps)
 		});
 		setVisible(false);
 		setAutoUpdateEnabled(false);
-		if (menuRef.current)
-		{
-			menuRef.current.style.setProperty("visibility", "hidden", "important");
-			menuRef.current.style.setProperty("opacity", "0", "important");
-		}
 	}, [setAutoUpdateEnabled]);
 	const closeAndRestoreFocus = useCallback(() =>
 	{

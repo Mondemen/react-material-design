@@ -85,8 +85,8 @@ export function useFloating<RefType extends ReferenceType = ReferenceType, Float
 		{
 			floating.current.style.setProperty("position", strategy);
 			floating.current.style.setProperty("transform", `translate(${x}px, ${y}px)`);
-			floating.current.style.removeProperty("visibility");
 		}
+		floating.current.style.removeProperty("visibility");
 		coords.current = { x, y };
 		isPositioned.current = true;
 		if (finalPlacement !== state.placement)
