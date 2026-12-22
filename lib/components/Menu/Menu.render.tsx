@@ -80,16 +80,13 @@ export default function MenuRender(props: PropsWithChildren<MenuProps>)
 				return;
 			}
 		}
-		else if (event.key === "ArrowLeft")
+		else if (event.key === "ArrowLeft" && !menu.classList.contains("SubMenu"))
 		{
-			if (!menu.classList.contains("SubMenu"))
-			{
-				subMenu = activeItem?.closest(".item")?.querySelector<HTMLElement>(":scope > .SubMenu");
-				subMenu?.classList.remove("visible");
-				subMenu?.style.removeProperty("visibility");
-				subMenu?.style.removeProperty("opacity");
-				activeItem?.setAttribute("aria-expanded", "false");
-			}
+			subMenu = activeItem?.closest(".item")?.querySelector<HTMLElement>(":scope > .SubMenu");
+			subMenu?.classList.remove("visible");
+			subMenu?.style.removeProperty("visibility");
+			subMenu?.style.removeProperty("opacity");
+			activeItem?.setAttribute("aria-expanded", "false");
 			return;
 		}
 

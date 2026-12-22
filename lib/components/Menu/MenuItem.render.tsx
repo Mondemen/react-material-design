@@ -53,17 +53,12 @@ export default function MenuItemRender(props: {item: MenuItemData, menuProps: Me
 			className="item"
 			onKeyDownCapture={(event: KeyboardEvent<HTMLDivElement>) =>
 			{
-				const directParentItem = event.currentTarget.querySelector<HTMLElement>(':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]');
+				const parentItem = event.currentTarget.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])');
 				const subMenu = event.currentTarget.querySelector<HTMLElement>(":scope > .SubMenu");
 				const itemOnKeyDown = item.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
-				let parentItem: HTMLElement | null;
 				let firstItem: HTMLElement | null | undefined;
 
-				if (event.key !== "ArrowRight" || item.disabled)
-					return;
-				if (event.target !== directParentItem)
-					return;
-				if (!subMenu)
+				if ((event.key !== "ArrowRight" && event.key !== "Enter") || item.disabled || event.target !== parentItem || !subMenu)
 					return;
 				itemOnKeyDown?.(event);
 				if (event.defaultPrevented)
@@ -73,12 +68,11 @@ export default function MenuItemRender(props: {item: MenuItemData, menuProps: Me
 				subMenu.style.visibility = "visible";
 				subMenu.style.opacity = "1";
 				subMenu.classList.add("visible");
-				parentItem = event.currentTarget.querySelector<HTMLElement>(':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]');
 				parentItem?.setAttribute("aria-expanded", "true");
 				firstItem = Array.from(subMenu.querySelectorAll<HTMLElement>(".item")).map(candidate =>
 				({
 					wrapper: candidate,
-					item: candidate.querySelector<HTMLElement>(':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]')
+					item: candidate.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])')
 				})).find(candidate => candidate.wrapper.closest(".Menu") === subMenu && !candidate.wrapper.closest(".size-ref") && candidate.item?.getAttribute("aria-disabled") !== "true")?.item;
 				if (firstItem)
 				{
@@ -103,7 +97,7 @@ export default function MenuItemRender(props: {item: MenuItemData, menuProps: Me
 				subMenu.classList.remove("visible");
 				subMenu.style.removeProperty("visibility");
 				subMenu.style.removeProperty("opacity");
-				event.currentTarget.querySelector<HTMLElement>(':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]')?.setAttribute("aria-expanded", "false");
+				event.currentTarget.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])')?.setAttribute("aria-expanded", "false");
 			}}
 			onClick={event =>
 			{
