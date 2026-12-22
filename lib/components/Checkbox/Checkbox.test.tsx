@@ -302,6 +302,42 @@ describe("Checkbox", () =>
 		expect(parentContainer.getAttribute("aria-checked")).toBe("false");
 	});
 
+	it("cascades checked state and propagates indeterminate state through deeply nested children", () =>
+	{
+		const container = render(
+			<Checkbox>
+				<Label label="Level 1" placement="end">
+					<Checkbox>
+						<Label label="Level 2" placement="end">
+							<Checkbox>
+								<Label label="Leaf 1" placement="end"><Checkbox /></Label>
+								<Label label="Leaf 2" placement="end"><Checkbox defaultChecked /></Label>
+							</Checkbox>
+						</Label>
+					</Checkbox>
+				</Label>
+			</Checkbox>
+		);
+		const checkboxes = Array.from(container.querySelectorAll<HTMLElement>(".Checkbox"));
+		const inputs = Array.from(container.querySelectorAll<HTMLInputElement>("input"));
+		const containers = Array.from(container.querySelectorAll<HTMLElement>(".container"));
+
+		act(() => containers[0].click());
+		expect(inputs.every(input => input.checked)).toBe(true);
+		expect(containers.map(element => element.getAttribute("aria-checked"))).toEqual(["true", "true", "true", "true", "true"]);
+
+		act(() => containers[3].click());
+		expect(inputs.slice(0, 3).every(input => input.indeterminate)).toBe(true);
+		expect(containers.slice(0, 3).map(element => element.getAttribute("aria-checked"))).toEqual(["mixed", "mixed", "mixed"]);
+		expect(inputs[3].checked).toBe(false);
+		expect(inputs[4].checked).toBe(true);
+		expect(checkboxes).toHaveLength(5);
+
+		act(() => containers[0].click());
+		expect(inputs.every(input => input.checked)).toBe(true);
+		expect(containers.map(element => element.getAttribute("aria-checked"))).toEqual(["true", "true", "true", "true", "true"]);
+	});
+
 	it("ignores disabled child checkboxes in the parent state", () =>
 	{
 		const container = render(

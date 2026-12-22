@@ -14,9 +14,12 @@ export interface CheckboxChildrenProps
 export default function CheckboxChildren(props: CheckboxChildrenProps)
 {
 	const {ref} = props;
-	const [values, setValues] = useState(() => props.children.reduce((values, props) => values.set(props.id, props.defaultChecked ?? props.checked ?? false), new Map<string, boolean>()));
-	const setValue = useCallback((id: string, checked: boolean) => setValues(values =>
+	const [values, setValues] = useState(() => props.children.reduce((values, props) => values.set(props.id, props.defaultChecked ?? props.checked ?? false), new Map<string, boolean | "indeterminate">()));
+	const [cascadeChange, setCascadeChange] = useState<{checked: boolean, version: number} | null>(null);
+	const setValue = useCallback((id: string, checked: boolean | "indeterminate") => setValues(values =>
 	{
+		if (values.get(id) === checked)
+			return (values);
 		const newValues = new Map(values);
 
 		newValues.set(id, checked);
@@ -25,17 +28,21 @@ export default function CheckboxChildren(props: CheckboxChildrenProps)
 
 	useImperativeHandle(ref, () =>
 	({
-		setChecked: (checked) => setValues(values =>
+		setChecked: (checked) =>
 		{
-			const newValues = new Map(values);
-
-			for (const child of props.children)
+			setValues(values =>
 			{
-				if (!child.disabled)
-					newValues.set(child.id, checked);
-			}
-			return (newValues);
-		})
+				const newValues = new Map(values);
+
+				for (const child of props.children)
+				{
+					if (!child.disabled)
+						newValues.set(child.id, checked);
+				}
+				return (newValues);
+			});
+			setCascadeChange(change => ({checked, version: ((change?.version ?? 0) + 1) % Number.MAX_SAFE_INTEGER}));
+		}
 	}), [props.children]);
 
 	useIsomorphicLayoutEffect(() =>
@@ -46,9 +53,9 @@ export default function CheckboxChildren(props: CheckboxChildrenProps)
 			return;
 		if (!valueList.length)
 			return (props.onValueChange?.(false));
-		if (valueList.every(value => value))
+		if (valueList.every(value => value === true))
 			props.onValueChange?.(true);
-		else if (valueList.some(value => value))
+		else if (valueList.some(value => value !== false))
 			props.onValueChange?.("indeterminate");
 		else
 			props.onValueChange?.(false);
@@ -64,7 +71,9 @@ export default function CheckboxChildren(props: CheckboxChildrenProps)
 					key={props.id}
 					{...props}
 					onLoaded={checked => setValue(props.id, checked)}
-					checked={values.get(props.id)}
+					checked={values.has(props.id) ? values.get(props.id) === true : undefined}
+					cascadeChange={props.disabled ? null : cascadeChange}
+					onStateChange={checked => setValue(props.id, checked)}
 					onValueChange={checked =>
 					{
 						props.onValueChange?.(checked);

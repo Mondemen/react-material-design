@@ -20,9 +20,15 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 	labelContext?: LabelContext | null
 }
 
-export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> & Partial<OrderedCollectionChildData>)
+interface CheckboxRenderProps extends PropsWithChildren<CheckboxProps>, Partial<OrderedCollectionChildData>
 {
-	const {orderedCollectionName, checked: checkedExternal, defaultChecked = false, onValueChange, onLoaded, onInvalidMessage, children, labelContext, ...inputProps} = props;
+	cascadeChange?: {checked: boolean, version: number} | null,
+	onStateChange?: (checked: boolean | "indeterminate") => void
+}
+
+export default function CheckboxRender(props: CheckboxRenderProps)
+{
+	const {orderedCollectionName, checked: checkedExternal, defaultChecked = false, onValueChange, onLoaded, onInvalidMessage, onStateChange, cascadeChange, children, labelContext, ...inputProps} = props;
 	const {label, placement: labelPlacement = "end"} = labelContext ?? {};
 	const fullLabel = label ? (label + (props.required ? "*" : "")) : undefined;
 	const generatedId = useId();
@@ -46,6 +52,11 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 		if (inputRef.current)
 			inputRef.current.indeterminate = checked === "indeterminate";
 	}, [checked]);
+	useIsomorphicLayoutEffect(() =>
+	{
+		if (cascadeChange)
+			childrenRef.current?.setChecked(cascadeChange.checked);
+	}, [cascadeChange?.version]);
 
 	return (
 		<div className={classNames("Checkbox", {checked, error, disabled: props.disabled}, `label-position-${labelPlacement}`, props.className)}>
@@ -109,7 +120,15 @@ export default function CheckboxRender(props: PropsWithChildren<CheckboxProps> &
 				{fullLabel && labelPlacement === "end" && <label className={classNames("label", labelPlacement, {error})} htmlFor={inputId} onClick={event => {event.preventDefault(); inputRef.current?.click();}}>{fullLabel}</label>}
 				{error && <span className="error-message" role="alert">{error}</span>}
 			</div>
-			<CheckboxChildren ref={childrenRef} onValueChange={setCheckedChildren} children={contentProps}/>
+			<CheckboxChildren
+				ref={childrenRef}
+				onValueChange={checked =>
+				{
+					setCheckedChildren(checked);
+					onStateChange?.(checked);
+				}}
+				children={contentProps}
+			/>
 			<OrderedCollection<CheckboxProps> name="Toolbar" childName="Checkbox" onChildrenChange={setContentProps} compareChild={shallowEqual}>{children}</OrderedCollection>
 		</div>
 	);
