@@ -146,7 +146,7 @@ export default function Theme(props: ThemeProps)
 		{
 			const currentTooltip = getRootContext()?.tooltip ?? tooltip;
 
-			if (typeof tooltipClosing.current === "number")
+			if (tooltipClosing.current !== null)
 				tooltipClosing.current = window.clearTimeout(tooltipClosing.current) ?? null;
 			if (id)
 			{

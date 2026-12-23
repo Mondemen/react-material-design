@@ -59,9 +59,24 @@ export default function Tooltip(props: PropsWithChildren<TooltipProps>)
 				shift={shiftOptions}
 				open={open}
 			>
-				<div className={classNames("Tooltip plain", {open})} role="tooltip">{props.text}</div>
+				<div className={classNames("Tooltip", props.variant, {open})} role="tooltip">{props.text}</div>
 			</FloatingElement>
 		);
-
 	}
+	return (
+		<FloatingElement
+			ref={saveRef}
+			root={tooltipsContainer}
+			placement="top"
+			offset={4}
+			flip={flipOptions}
+			shift={shiftOptions}
+			open={open}
+		>
+			<div className={classNames("Tooltip", props.variant, {open})} role="tooltip">
+				{props.subhead && <div className="subhead">{props.subhead}</div>}
+				<div className="supporting-text">{props.text}</div>
+			</div>
+		</FloatingElement>
+	);
 }

@@ -23,4 +23,23 @@
 		color: theme.applyComponentToken(plain-tooltip-supporting-text-color);
 		border-radius: theme.applyComponentToken(plain-tooltip-container-shape);
 	}
+
+	&.rich
+	{
+		background-color: theme.applyComponentToken(rich-tooltip-container-color);
+		border-radius: theme.applyComponentToken(rich-tooltip-container-shape);
+		box-shadow: theme.applyComponentToken(rich-tooltip-container-elevation);
+
+		.subhead
+		{
+			@include theme.applyComponentTypescaleTokens(rich-tooltip-subhead);
+			color: theme.applyComponentToken(rich-tooltip-subhead-color);
+		}
+
+		.supporting-text
+		{
+			@include theme.applyComponentTypescaleTokens(rich-tooltip-supporting-text);
+			color: theme.applyComponentToken(rich-tooltip-supporting-text-color);
+		}
+	}
 }
