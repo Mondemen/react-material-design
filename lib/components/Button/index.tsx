@@ -1,6 +1,7 @@
-import { useButtonGroupContext } from "@components/Button/group/render";
+import { useButtonGroupContext } from "@components/Button/group/ButtonGroup";
 import { type CommonSelectableButtonProps } from "@components/Button/types";
-import type { PolymorphicComponent } from "@components/misc/Polymorphic";
+import type { PolymorphicComponent } from "@misc/Polymorphic";
+import { useControllableValue } from "@utils/hooks";
 import { useCallback, useMemo, useState, type MouseEventHandler, type TouchEventHandler } from "react";
 
 export function useCommonButtonProps(id: string, props: any, onPressed: (pressed: boolean) => void)
@@ -18,22 +19,16 @@ export function useCommonButtonProps(id: string, props: any, onPressed: (pressed
 		onTouchEnd: onTouchEndProp,
 	} = props as PolymorphicComponent<"Button", "button", "button", CommonSelectableButtonProps>;
 	const groupContext = useButtonGroupContext();
-	const [selectedInternal, setSelectedInternal] = useState((selectable ? (defaultSelected ?? selectedExternal) : false) ?? false);
-	const selected = selectedExternal ?? selectedInternal;
+	const [selected, setSelected] = useControllableValue(selectable ? selectedExternal : false, onSelected, (selectable ? defaultSelected : false) ?? false);
 	const [pressed, setPressed] = useState(false);
 	const onClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) =>
 	{
 		if (groupContext?.selectable)
 			groupContext.onSelected(id, !(groupContext.selected.get(id) ?? selected));
 		else if (!groupContext && selectable)
-		{
-			if (selectedExternal === undefined)
-				setSelectedInternal(!selected);
-
-			onSelected?.(!selected);
-		}
+			setSelected(!selected);
 		onClickProp?.(event);
-	}, [groupContext, id, onClickProp, onSelected, selectable, selected, selectedExternal]);
+	}, [groupContext, id, onClickProp, setSelected, selectable, selected]);
 	const onPress = useCallback(() =>
 	{
 		setPressed(true);
@@ -80,5 +75,5 @@ export function useCommonButtonProps(id: string, props: any, onPressed: (pressed
 		onTouchEnd
 	}), [onClick, onMouseDown, onMouseLeave, onMouseUp, onTouchEnd, onTouchStart]);
 
-	return ([newProps, selectedInternal, pressed] as const);
+	return ([newProps, selected, pressed] as const);
 }

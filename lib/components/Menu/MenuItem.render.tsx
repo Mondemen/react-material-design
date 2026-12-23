@@ -1,20 +1,18 @@
 import Icon, { convertIconDefinition } from "@components/Icon/Icon";
 import MenuRender, { type MenuPropsBase } from "@components/Menu/Menu.render";
 import type { MenuItemData } from "@components/Menu/MenuItem";
-import Polymorphic from "@components/misc/Polymorphic";
-import StateLayer from "@components/misc/StateLayer";
-import Transitionable from "@components/misc/Transitionable";
+import Polymorphic from "@misc/Polymorphic";
+import StateLayer from "@misc/StateLayer";
+import Transitionable from "@misc/Transitionable";
 import classNames from "classnames";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type KeyboardEvent } from "react";
 
 export const MenuItemNativeProps =
 [
-	"id",
 	"text",
 	"tooltip",
 	"disabled",
 	"icon",
-	"test",
 	"supportingText",
 	"selectable",
 	"selected",
@@ -34,19 +32,79 @@ export default function MenuItemRender(props: {item: MenuItemData, menuProps: Me
 	// const flipOptions = useMemo<FlipOptions>(() => ({allowedPlacements: ["left-start", "left-end", "right-start", "right-end"]}), []);
 	const onClick = useCallback(() =>
 	{
-		if (!item.selectable)
+		if (item.disabled || !item.selectable)
 			return;
 		if (item.selected === undefined)
 			setSelectedInternal(!selected);
 		onSelected?.(!selected);
-	}, [item.selectable, item.selected, onSelected, selected]);
+	}, [item.disabled, item.selectable, item.selected, onSelected, selected]);
 
 	propsExtra.className = classNames("MenuItem", {selectable: item.selectable, selected, disabled: item.disabled}, item.className);
 	propsExtra["aria-label"] = text;
-	propsExtra.role = "button";
+	propsExtra["aria-disabled"] = item.disabled || undefined;
+	propsExtra["aria-checked"] = item.selectable ? selected : undefined;
+	propsExtra["aria-haspopup"] = subMenuGroups.length ? "menu" : undefined;
+	propsExtra["aria-expanded"] = subMenuGroups.length ? false : undefined;
+	propsExtra.tabIndex = item.disabled ? -1 : 0;
+	propsExtra.role = item.selectable ? "menuitemcheckbox" : "menuitem";
 	propsExtra.onClick = item.onClick;
 	return (
-		<div className="item" onClick={onClick}>
+		<div
+			className="item"
+			onKeyDownCapture={(event: KeyboardEvent<HTMLDivElement>) =>
+			{
+				const parentItem = event.currentTarget.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])');
+				const subMenu = event.currentTarget.querySelector<HTMLElement>(":scope > .SubMenu");
+				const itemOnKeyDown = item.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
+				let firstItem: HTMLElement | null | undefined;
+
+				if ((event.key !== "ArrowRight" && event.key !== "Enter") || item.disabled || event.target !== parentItem || !subMenu)
+					return;
+				itemOnKeyDown?.(event);
+				if (event.defaultPrevented)
+					return;
+				event.preventDefault();
+				event.stopPropagation();
+				subMenu.style.visibility = "visible";
+				subMenu.style.opacity = "1";
+				subMenu.classList.add("visible");
+				parentItem?.setAttribute("aria-expanded", "true");
+				firstItem = Array.from(subMenu.querySelectorAll<HTMLElement>(".item")).map(candidate =>
+				({
+					wrapper: candidate,
+					item: candidate.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])')
+				})).find(candidate => candidate.wrapper.closest(".Menu") === subMenu && !candidate.wrapper.closest(".size-ref") && candidate.item?.getAttribute("aria-disabled") !== "true")?.item;
+				if (firstItem)
+				{
+					firstItem.setAttribute("tabindex", "0");
+					subMenu.getBoundingClientRect();
+					firstItem.focus();
+					setTimeout(() =>
+					{
+						if (subMenu.classList.contains("visible") && document.activeElement !== firstItem)
+							firstItem.focus();
+					}, 50);
+				}
+			}}
+			onBlur={event =>
+			{
+				const subMenu = event.currentTarget.querySelector<HTMLElement>(":scope > .SubMenu");
+
+				if (!subMenu)
+					return;
+				if (event.relatedTarget instanceof Node && subMenu.contains(event.relatedTarget))
+					return;
+				subMenu.classList.remove("visible");
+				subMenu.style.removeProperty("visibility");
+				subMenu.style.removeProperty("opacity");
+				event.currentTarget.querySelector<HTMLElement>(':scope > :is([role="menuitem"], [role="menuitemcheckbox"])')?.setAttribute("aria-expanded", "false");
+			}}
+			onClick={event =>
+			{
+				event.stopPropagation();
+				onClick();
+			}}
+		>
 			<Polymorphic
 				key={item.id}
 				name="MenuItem"

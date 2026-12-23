@@ -4,7 +4,7 @@
 {
 	--outlined-field-border-size: 1px;
 	--outlined-field-border-radius: 4px;
-	--outlined-field-border-color: var(--md-sys-color-outline);
+	--outlined-field-border-color: #{theme.applySystemToken(color-outline)};
 
 	position: relative;
 	width: fit-content;
@@ -143,7 +143,7 @@
 
 	&:is(:hover, .hovered, .is-hovered):not(.focus, .disabled, .error)
 	{
-		--outlined-field-border-color: var(--md-sys-color-on-surface);
+		--outlined-field-border-color: #{theme.applySystemToken(color-on-surface)};
 		>.label
 		{
 			@include theme.on-surface-text;
@@ -152,7 +152,7 @@
 	&.focus:not(.disabled, .error)
 	{
 		--outlined-field-border-size: 3px;
-		--outlined-field-border-color: var(--md-sys-color-primary);
+		--outlined-field-border-color: #{theme.applySystemToken(color-primary)};
 		>.label
 		{
 			@include theme.primary-text;
@@ -160,23 +160,23 @@
 	}
 	&.disabled
 	{
-		--outlined-field-border-color: rgba(from var(--md-sys-color-on-surface) r g b / 12%);
+		--outlined-field-border-color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 12%);
 		>.label
 		{
-			color: rgba(from var(--md-sys-color-on-surface) r g b / 38%)
+			color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 38%)
 		}
 	}
 
 	&.error
 	{
-		--outlined-field-border-color: var(--md-sys-color-error);
+		--outlined-field-border-color: #{theme.applySystemToken(color-error)};
 
 		>.label
 		{@include theme.error-text}
 	}
 	&:is(:hover, .hovered, .is-hovered).error
 	{
-		--outlined-field-border-color: var(--md-sys-color-on-error-container);
+		--outlined-field-border-color: #{theme.applySystemToken(color-on-error-container)};
 		>.label
 		{
 			@include theme.on-error-container-text;
@@ -185,7 +185,7 @@
 	&.focus.error
 	{
 		--outlined-field-border-size: 3px;
-		--outlined-field-border-color: var(--md-sys-color-error);
+		--outlined-field-border-color: #{theme.applySystemToken(color-error)};
 		>.label
 		{
 			@include theme.error-text;

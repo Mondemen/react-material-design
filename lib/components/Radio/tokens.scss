@@ -1,0 +1,49 @@
+@use "../../style" as theme;
+
+:root
+{
+	/* Radio Button */
+		/* Enabled */
+			/* Icon */
+				@include theme.saveComponentToken(radio-button-selected-icon-color, color-primary);
+				@include theme.saveComponentToken(radio-button-unselected-icon-color, color-on-surface-variant);
+				@include theme.saveComponentToken(radio-button-selected-error-icon-color, color-error);
+				@include theme.saveComponentToken(radio-button-unselected-error-icon-color, color-error);
+				@include theme.saveComponentValue(radio-button-icon-size, 20px);
+			/* State layer */
+				@include theme.saveComponentValue(radio-button-state-layer-size, 40px);
+				@include theme.saveComponentToken(radio-button-state-layer-shape, shape-corner-full);
+		/* Disabled */
+			/* Icon */
+				@include theme.saveComponentToken(radio-button-disabled-selected-icon-color, color-on-surface);
+				@include theme.saveComponentValue(radio-button-disabled-selected-icon-opacity, 38%);
+				@include theme.saveComponentToken(radio-button-disabled-unselected-icon-color, color-on-surface);
+				@include theme.saveComponentValue(radio-button-disabled-unselected-icon-opacity, 38%);
+		/* Hovered */
+			/* State layer */
+				@include theme.saveComponentToken(radio-button-selected-hover-state-layer-color, color-primary);
+				@include theme.saveComponentToken(radio-button-selected-hover-state-layer-opacity, state-hover-state-layer-opacity);
+				@include theme.saveComponentToken(radio-button-unselected-hover-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(radio-button-unselected-hover-state-layer-opacity, state-hover-state-layer-opacity);
+			/* Icon */
+				@include theme.saveComponentToken(radio-button-selected-hover-icon-color, color-primary);
+				@include theme.saveComponentToken(radio-button-unselected-hover-icon-color, color-on-surface);
+		/* Focused */
+			/* State layer */
+				@include theme.saveComponentToken(radio-button-selected-focus-state-layer-color, color-primary);
+				@include theme.saveComponentToken(radio-button-selected-focus-state-layer-opacity, state-focus-state-layer-opacity);
+				@include theme.saveComponentToken(radio-button-unselected-focus-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(radio-button-unselected-focus-state-layer-opacity, state-focus-state-layer-opacity);
+			/* Icon */
+				@include theme.saveComponentToken(radio-button-selected-focus-icon-color, color-primary);
+				@include theme.saveComponentToken(radio-button-unselected-focus-icon-color, color-on-surface);
+		/* Pressed (ripple) */
+			/* State layer */
+				@include theme.saveComponentToken(radio-button-selected-pressed-state-layer-color, color-on-surface);
+				@include theme.saveComponentToken(radio-button-selected-pressed-state-layer-opacity, state-pressed-state-layer-opacity);
+				@include theme.saveComponentToken(radio-button-unselected-pressed-state-layer-color, color-primary);
+				@include theme.saveComponentToken(radio-button-unselected-pressed-state-layer-opacity, state-pressed-state-layer-opacity);
+			/* Icon */
+				@include theme.saveComponentToken(radio-button-selected-pressed-icon-color, color-primary);
+				@include theme.saveComponentToken(radio-button-unselected-pressed-icon-color, color-on-surface);
+}

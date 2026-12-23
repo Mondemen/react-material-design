@@ -1,6 +1,6 @@
 @use "../../style" as theme;
 
-.MenuGroup >.item:has(.SubMenu):not(:hover) >.SubMenu, .Menu:is(.context-menu, .sub-component):not(.visible)
+.MenuGroup >.item:has(.SubMenu):not(:hover):not(:has(>.SubMenu.visible)) >.SubMenu, .Menu:is(.context-menu, .sub-component):not(.visible)
 {
 	opacity: 0;
 	visibility: hidden;
@@ -25,14 +25,29 @@
 
 	&.SubMenu
 	{
-		transition: theme.motion-spring-expressive-fast-spatial((gap), 300ms), theme.motion-spring-expressive-fast-effects((opacity, visibility), 300ms);
-
-		.MenuGroup >.item >.MenuItem
+		&:not(.visible)
 		{
-			transition:
-				theme.motion-spring-expressive-fast-spatial((height, min-height, font, margin, padding, gap, border-radius)),
-				theme.motion-spring-expressive-fast-spatial((padding-block), 300ms),
-				theme.motion-spring-expressive-fast-effects((background-color, color, box-shadow, outline, opacity));
+			transition: theme.motion-spring-expressive-fast-spatial((gap), 300ms), theme.motion-spring-expressive-fast-effects((opacity, visibility), 300ms);
+			.MenuGroup >.item >.MenuItem
+			{
+				transition:
+					theme.motion-spring-expressive-fast-spatial((height, min-height, font, margin, padding, gap, border-radius)),
+					theme.motion-spring-expressive-fast-spatial((padding-block), 300ms),
+					theme.motion-spring-expressive-fast-effects((background-color, color, box-shadow, outline, opacity));
+			}
+		}
+
+		&.visible
+		{
+			transition: theme.motion-spring-expressive-fast-spatial((gap)), theme.motion-spring-expressive-fast-effects((opacity, visibility));
+
+			.MenuGroup >.item >.MenuItem
+			{
+				transition:
+					theme.motion-spring-expressive-fast-spatial((height, min-height, font, margin, padding, gap, border-radius)),
+					theme.motion-spring-expressive-fast-spatial((padding-block)),
+					theme.motion-spring-expressive-fast-effects((background-color, color, box-shadow, outline, opacity));
+			}
 		}
 	}
 
@@ -68,7 +83,6 @@
 		position: fixed;
 		z-index: 10000;
 	}
-
 	&.standard-color
 	{
 		.MenuGroup
@@ -139,7 +153,7 @@
 
 			>.item >.MenuItem
 			{
-				&:not(.selectect)
+				&:not(.selected)
 				{
 					@include theme.forwardComponentToken(state-hover-state-layer-opacity, menus-vibrant-menu-item-hovered-state-layer-opacity);
 					@include theme.forwardComponentToken(state-focused-state-layer-opacity, menus-vibrant-menu-item-focused-state-layer-opacity);

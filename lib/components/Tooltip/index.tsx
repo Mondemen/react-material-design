@@ -1,1 +1,2 @@
-export {default, type PlainTooltipProps, type RichTooltipProps, type TooltipProps} from "./Tooltip";
+export { default } from "./Tooltip";
+export type { PlainTooltipProps, RichTooltipProps, TooltipProps } from "./Tooltip";

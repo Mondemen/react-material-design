@@ -4,6 +4,7 @@
 {
 	display: flex;
 	gap: calc(#{theme.applySystemToken(measurement-space100)} * var(--container-spacing, 0));
+	transition: theme.motion-spring-expressive-fast-spatial((padding));
 
 	&.horizontal
 	{
@@ -20,4 +21,9 @@
 		&.reverse
 		{flex-direction: column-reverse;}
 	}
+
+	&.inline-padding
+	{padding-inline: theme.applySystemToken(measurement-space200)}
+	&.block-padding
+	{padding-block: theme.applySystemToken(measurement-space200)}
 }

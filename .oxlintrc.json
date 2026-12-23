@@ -72,7 +72,7 @@
     "no-useless-catch": "error",
     "no-useless-escape": "error",
     "no-with": "error",
-    "preserve-caught-error": "error",
+    "preserve-caught-error": "off",
     "require-yield": "error",
     "use-isnan": "error",
     "valid-typeof": "error",

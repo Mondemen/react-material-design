@@ -1,0 +1,230 @@
+@use "../../style" as theme;
+
+.Checkbox
+{
+	display: inline-flex;
+	flex-direction: column;
+	row-gap: theme.applySystemToken(measurement-space250);
+	vertical-align: middle;
+
+	&.disabled >.content >.label
+	{
+		color: rgba(from #{theme.applySystemToken(color-on-surface)} r g b / 38%);
+		cursor: not-allowed;
+	}
+
+	&.label-position-top >.content
+	{flex-direction: column}
+	&.label-position-bottom >.content
+	{flex-direction: column-reverse}
+	&:is(.label-position-start, .label-position-end) >.content
+	{align-items: center}
+	&.label-position-start >.content
+	{flex-direction: row}
+	&.label-position-end >.content
+	{flex-direction: row}
+
+	>.content
+	{
+		display: flex;
+		width: 100%;
+		flex-wrap: wrap;
+		column-gap: theme.applySystemToken(measurement-space200);
+		vertical-align: middle;
+
+		>.error-message
+		{
+			@include theme.applySystemTypescaleTokens(body-small);
+			width: 100%;
+			color: theme.applySystemToken(color-error);
+		}
+
+		>.label
+		{
+			@include theme.applySystemTypescaleTokens(body-small);
+			color: theme.applySystemToken(color-on-surface);
+			cursor: pointer;
+			transition: theme.motion-spring-expressive-fast-effects((color));
+
+			&.error
+			{color: theme.applySystemToken(color-error)}
+
+			&:is(.top, .bottom)
+			{
+				display: block;
+				padding-inline: theme.applySystemToken(measurement-space25);
+			}
+			&.top
+			{padding-bottom: theme.applySystemToken(measurement-space100)}
+			&.bottom
+			{padding-top: theme.applySystemToken(measurement-space100)}
+		}
+
+		>.container
+		{
+			@include theme.forwardComponentToken(state-hover-state-layer-opacity, checkbox-unselected-hover-state-layer-opacity);
+			@include theme.forwardComponentToken(state-focused-state-layer-opacity, checkbox-unselected-focus-state-layer-opacity);
+			@include theme.forwardComponentToken(state-pressed-state-layer-opacity, checkbox-unselected-pressed-state-layer-opacity);
+			@include theme.forwardComponentToken(state-hover-state-layer-color, checkbox-unselected-hover-state-layer-color);
+			@include theme.forwardComponentToken(state-focused-state-layer-color, checkbox-unselected-focus-state-layer-color);
+			@include theme.forwardComponentToken(state-pressed-state-layer-color, checkbox-unselected-pressed-state-layer-color);
+			@include theme.forwardComponentToken(state-focus-indicator-color, menus-menu-item-focus-indicator-color);
+			@include theme.forwardComponentToken(state-focus-indicator-thickness, menus-menu-item-focus-indicator-thickness);
+			@include theme.forwardComponentToken(state-focus-indicator-outer-offset, menus-menu-item-focus-indicator-outline-offset);
+
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: theme.applyComponentToken(checkbox-container-size);
+			height: theme.applyComponentToken(checkbox-container-size);
+			background-color: theme.applyComponentToken(checkbox-unselected-container-color);
+			border-width: theme.applyComponentToken(checkbox-unselected-outline-width);
+			border-style: solid;
+			border-color: theme.applyComponentToken(checkbox-unselected-outline-color);
+			outline: none;
+			box-sizing: border-box;
+			cursor: pointer;
+			transition: theme.motion-spring-expressive-fast-spatial((width, height)),
+						theme.motion-spring-expressive-fast-effects((background-color, border));
+
+			>.StateLayer
+			{
+				width: theme.applyComponentToken(checkbox-state-layer-size);
+				height: theme.applyComponentToken(checkbox-state-layer-size);
+				border-radius: theme.applyComponentToken(checkbox-state-layer-shape);
+			}
+			>input
+			{display: none;}
+
+			>.Transitionable >.value >.Icon
+			{
+				@include theme.forwardComponentToken(icon-size, checkbox-icon-size);
+				color: theme.applyComponentToken(checkbox-selected-icon-color);
+			}
+
+			&:is(:hover, .hovered, .is-hovered, :active):not(.disabled) >.handle::after
+			{
+				scale: 1;
+				opacity: 10%;
+			}
+
+			&:is(:hover, .hovered, .is-hovered):not(.disabled, :focus-visible, :active, .dragged)
+			{
+				background-color: theme.applyComponentToken(checkbox-unselected-hover-container-color);
+				border-color: theme.applyComponentToken(checkbox-unselected-hover-outline-color);
+			}
+			&:focus-visible:not(.disabled, :active, .dragged)
+			{
+				background-color: theme.applyComponentToken(checkbox-unselected-focus-container-color);
+				border-color: theme.applyComponentToken(checkbox-unselected-focus-outline-color);
+			}
+			&:active:not(.disabled, .dragged)
+			{
+				background-color: theme.applyComponentToken(checkbox-unselected-pressed-container-color);
+				border-color: theme.applyComponentToken(checkbox-unselected-pressed-outline-color);
+			}
+
+			&.error:not(.disabled)
+			{
+				border-color: theme.applyComponentToken(checkbox-unselected-error-outline-color);
+
+				&:is(:hover, .hovered, .is-hovered):not(:focus-visible, :active, .dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-hover-outline-color);
+				}
+				&:focus-visible:not(:active, .dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-focus-outline-color);
+				}
+				&:active:not(.dragged)
+				{
+					border-color: theme.applyComponentToken(checkbox-unselected-error-pressed-outline-color);
+				}
+			}
+
+			&.checked
+			{
+				@include theme.forwardComponentToken(state-hover-state-layer-opacity, checkbox-selected-hover-state-layer-opacity);
+				@include theme.forwardComponentToken(state-focused-state-layer-opacity, checkbox-selected-focus-state-layer-opacity);
+				@include theme.forwardComponentToken(state-pressed-state-layer-opacity, checkbox-selected-pressed-state-layer-opacity);
+				@include theme.forwardComponentToken(state-hover-state-layer-color, checkbox-selected-hover-state-layer-color);
+				@include theme.forwardComponentToken(state-focused-state-layer-color, checkbox-selected-focus-state-layer-color);
+				@include theme.forwardComponentToken(state-pressed-state-layer-color, checkbox-selected-pressed-state-layer-color);
+
+				background-color: theme.applyComponentToken(checkbox-selected-container-color);
+				border-color: theme.applyComponentToken(checkbox-selected-container-color);
+
+				>.Transitionable >.value >.Icon
+				{
+					color: theme.applyComponentToken(checkbox-selected-icon-color);
+				}
+
+				&:is(:hover, .hovered, .is-hovered):not(.disabled, :focus-visible, :active, .dragged)
+				{
+					background-color: theme.applyComponentToken(checkbox-selected-hover-container-color);
+					border-color: theme.applyComponentToken(checkbox-selected-hover-container-color);
+				}
+				&:focus-visible:not(.disabled, :active, .dragged)
+				{
+					background-color: theme.applyComponentToken(checkbox-selected-focus-container-color);
+					border-color: theme.applyComponentToken(checkbox-selected-focus-container-color);
+				}
+				&:active:not(.disabled, .dragged)
+				{
+					background-color: theme.applyComponentToken(checkbox-selected-pressed-container-color);
+					border-color: theme.applyComponentToken(checkbox-selected-pressed-container-color);
+				}
+
+				&.error:not(.disabled)
+				{
+					background-color: theme.applyComponentToken(checkbox-selected-error-container-color);
+					border-color: theme.applyComponentToken(checkbox-selected-error-container-color);
+
+					>.Transitionable >.value >.Icon
+					{color: theme.applyComponentToken(checkbox-selected-error-icon-color);}
+
+					&:is(:hover, .hovered, .is-hovered):not(:focus-visible, :active, .dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-hover-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-hover-container-color);
+					}
+					&:focus-visible:not(:active, .dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-focus-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-focus-container-color);
+					}
+					&:active:not(.dragged)
+					{
+						background-color: theme.applyComponentToken(checkbox-selected-error-pressed-container-color);
+						border-color: theme.applyComponentToken(checkbox-selected-error-pressed-container-color);
+					}
+				}
+			}
+
+			&.disabled
+			{
+				cursor: not-allowed;
+				background-color: transparent;
+				border-width: theme.applyComponentToken(checkbox-unselected-disabled-outline-width);
+				border-color: rgba(from theme.applyComponentToken(checkbox-unselected-disabled-outline-color) r g b / theme.applyComponentToken(checkbox-unselected-disabled-container-opacity));
+
+				&.checked
+				{
+					background-color: rgba(from theme.applyComponentToken(checkbox-selected-disabled-container-color) r g b / theme.applyComponentToken(checkbox-selected-disabled-container-opacity));
+					border-width: theme.applyComponentToken(checkbox-selected-disabled-container-outline-width);
+					border-color: transparent;
+					>.Transitionable >.value >.Icon
+					{color: theme.applyComponentToken(checkbox-selected-disabled-icon-color);}
+				}
+			}
+		}
+	}
+
+	>.children
+	{
+		display: flex;
+		flex-direction: column;
+		margin-left: theme.applySystemToken(measurement-space400);
+		gap: theme.applySystemToken(measurement-space250);
+	}
+}

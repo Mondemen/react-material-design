@@ -1,5 +1,5 @@
-import type { PolymorphicComponent } from "@components/misc/Polymorphic";
-import Polymorphic from "@components/misc/Polymorphic";
+import type { PolymorphicComponent } from "@misc/Polymorphic";
+import Polymorphic from "@misc/Polymorphic";
 import classNames from "classnames";
 import { useMemo, type CSSProperties, type ElementType, type PropsWithChildren } from "react";
 
@@ -64,10 +64,9 @@ export default function Typography<As extends ElementType = "span">(props: Props
 	}, [props.emphasized, props.type]);
 	const propsObject = useMemo(() =>
 	{
-		const propsExtra = {...props};
+		const propsExtra = {...props, style: props.style as CSSProperties, className: classNames(classList, props.className)};
 		const style: CSSProperties = {...props.style};
 
-		propsExtra.className = classNames(classList, props.className);
 		if (props.font !== undefined)
 			style["--typescale-font"] = props.font;
 		if (props.weight !== undefined)

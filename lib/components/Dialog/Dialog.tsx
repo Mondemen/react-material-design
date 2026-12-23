@@ -4,15 +4,15 @@ import IconButton from "@components/Button/icon";
 import type { DialogActionsProps } from "@components/Dialog/DialogActions";
 import Divider from "@components/Divider";
 import { convertIconDefinition, IconProvider, type IconDefinition } from "@components/Icon/Icon";
-import type { OrderedCollectionChildData } from "@components/misc/OrderedCollection";
-import OrderedCollection from "@components/misc/OrderedCollection";
+import type { OrderedCollectionChildData } from "@misc/OrderedCollection";
+import OrderedCollection from "@misc/OrderedCollection";
 import { useThemeInternal } from "@components/Theme/Theme";
 import { getComponentSizeName } from "@components/types";
 import { shallowEqual, waitAnimationNameEndEvent } from "@utils";
 import classNames from "classnames";
 import React, { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useElementEventListener, useResizeObserver } from "react-dom-event-hooks";
+import { useResizeObserver } from "react-dom-event-hooks";
 import type { ContentData } from "../../layouts/Content";
 
 import "./style.scss";
@@ -67,16 +67,6 @@ export default function Dialog(props: DialogProps)
 			}
 		}));
 	}, []));
-	const {saveRef: saveContentRef} = useElementEventListener("scroll", useCallback(event =>
-	{
-		if (event.target instanceof HTMLDivElement)
-		{
-			if (event.target.scrollTop)
-				event.target?.classList.add("on-scroll");
-			else
-				event.target?.classList.remove("on-scroll");
-		}
-	}, []));
 	const open = useEffectEvent(() =>
 	{
 		setDialogState(id, true);
@@ -111,11 +101,13 @@ export default function Dialog(props: DialogProps)
 
 	useEffect(() =>
 	{
+		if (!dialogsContainer)
+			return;
 		if (props.open)
 			open();
 		else
 			close();
-	}, [props.open]);
+	}, [dialogsContainer, props.open]);
 
 	if (!dialogsContainer)
 		return (null);
@@ -154,7 +146,7 @@ export default function Dialog(props: DialogProps)
 						</div>
 					)}
 					{!props.fullscreen && content && <Divider/>}
-					{!!content && <div ref={saveContentRef} className={classNames("content", content.className)} style={content.style} {...content.dataset}>{content.children}</div>}
+					{!!content && <div onScroll={event => event.currentTarget.classList.toggle("on-scroll", !!event.currentTarget.scrollTop)} className={classNames("content", content.className)} style={content.style} {...content.dataset}>{content.children}</div>}
 					{!props.fullscreen && content && <Divider/>}
 					{!props.fullscreen && actions && <div className="actions">
 						<ButtonProvider color={defaultButtonVariant}>

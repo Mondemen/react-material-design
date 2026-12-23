@@ -1,10 +1,10 @@
 import Icon, { convertIconDefinition, IconProvider, type IconDefinition } from "@components/Icon/Icon";
-import type { PolymorphicComponent } from "@components/misc/Polymorphic";
-import Polymorphic from "@components/misc/Polymorphic";
-import StateLayer from "@components/misc/StateLayer";
-import Transitionable from "@components/misc/Transitionable";
+import type { PolymorphicComponent } from "@misc/Polymorphic";
+import Polymorphic from "@misc/Polymorphic";
+import StateLayer from "@misc/StateLayer";
+import Transitionable from "@misc/Transitionable";
 import classNames from "classnames";
-import { useCallback, useMemo, useState, type ElementType, type MouseEvent, type MouseEventHandler } from "react";
+import { useCallback, useMemo, useState, type ButtonHTMLAttributes, type ElementType, type MouseEvent, type MouseEventHandler } from "react";
 
 import "./style.scss";
 
@@ -184,7 +184,7 @@ export default function Chip<As extends ElementType = "button", T = any>(props: 
 	}, [selectable, onClickExternal, externalSelected, selected, onSelected, props.data]);
 	const propsObject = useMemo(() =>
 	{
-		const propsExtra = {...props};
+		const propsExtra = {...props} as typeof props & ButtonHTMLAttributes<HTMLButtonElement>;
 
 		propsExtra.className = classNames(classList, {icon: leadingIcon || trailingIcon, leading: leadingIcon, trailing: trailingIcon, label}, props.className);
 		propsExtra["aria-label"] = label;

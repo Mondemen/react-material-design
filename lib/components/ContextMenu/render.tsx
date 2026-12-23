@@ -6,7 +6,7 @@ import type { Side } from "@hooks/useFloating/types";
 import { createCursorVirtualElement } from "@hooks/useFloating/utils";
 import { getScrollParents } from "@utils";
 import classNames from "classnames";
-import { useCallback, useMemo, useState, type PropsWithChildren } from "react";
+import { useCallback, useMemo, useRef, useState, type PropsWithChildren } from "react";
 import { useConcatElementRef, useDocumentEventListener, useElementRef } from "react-dom-event-hooks";
 
 export type ContextMenuProps = PropsWithChildren<MenuProps>;
@@ -17,21 +17,37 @@ export default function ContextMenuRender(props: ContextMenuProps)
 	const {saveReference, saveFloating, setAutoUpdateEnabled, placement} = useFloating(options);
 	const side = useMemo(() => placement.split("-")[0] as Side, [placement]);
 	const [visible, setVisible] = useState(false);
+	const triggerRef = useRef<HTMLElement | null>(null);
+	const menuRef = useRef<HTMLDivElement | null>(null);
 	const onContextMenu = useCallback((event: PointerEvent) =>
 	{
 		event.preventDefault();
 		event.stopPropagation();
-		if (event.currentTarget instanceof HTMLElement)
-			saveReference(createCursorVirtualElement(event, event.currentTarget));
+		if (!(event.currentTarget instanceof HTMLElement))
+			return;
+		triggerRef.current = event.currentTarget;
+		saveReference(createCursorVirtualElement(event, event.currentTarget));
 		setVisible(true);
 		setAutoUpdateEnabled(true);
 	}, [saveReference, setAutoUpdateEnabled]);
 	const onClose = useCallback(() =>
 	{
+		menuRef.current?.querySelectorAll<HTMLElement>(".SubMenu.visible").forEach(subMenu =>
+		{
+			subMenu.classList.remove("visible");
+			subMenu.style.removeProperty("visibility");
+			subMenu.style.removeProperty("opacity");
+			subMenu.parentElement?.querySelector<HTMLElement>(':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]')?.setAttribute("aria-expanded", "false");
+		});
 		setVisible(false);
 		setAutoUpdateEnabled(false);
 	}, [setAutoUpdateEnabled]);
-	const {ref, saveRef: saveEventRef} = useElementRef(useCallback(ref =>
+	const closeAndRestoreFocus = useCallback(() =>
+	{
+		onClose();
+		triggerRef.current?.focus();
+	}, [onClose]);
+	const {saveRef: saveEventRef} = useElementRef(useCallback(ref =>
 	{
 		const scrollable = getScrollParents(ref);
 
@@ -43,20 +59,36 @@ export default function ContextMenuRender(props: ContextMenuProps)
 			ref.parentElement?.removeEventListener("contextmenu", onContextMenu);
 		});
 	}, [onClose, onContextMenu]));
-	const {saveRef} = useConcatElementRef(saveEventRef, saveFloating);
+	const saveMenuRef = useCallback((node: HTMLDivElement | null) =>
+	{
+		menuRef.current = node;
+	}, []);
+	const {saveRef} = useConcatElementRef(saveEventRef, saveFloating, saveMenuRef);
 
 	useDocumentEventListener("keydown", event =>
 	{
 		if (event.code.toLowerCase().includes("escape"))
-			onClose();
+			closeAndRestoreFocus();
+		else if (visible && !menuRef.current?.contains(document.activeElement))
+		{
+			if (["ArrowDown", "ArrowUp", "Home", "End", "Tab"].includes(event.key))
+			{
+				event.preventDefault();
+				const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]') ?? [])
+					.filter(item => item.closest(".Menu") === menuRef.current && !item.closest(".size-ref") && item.getAttribute("aria-disabled") !== "true");
+				if (!items.length)
+					return;
+				items[event.key === "ArrowUp" || event.key === "End" ? items.length - 1 : 0]?.focus();
+			}
+		}
 	})
 	useDocumentEventListener("scroll", onClose)
 	useDocumentEventListener("blur", onClose);
 	useDocumentEventListener("pointerdown", useCallback(event =>
 	{
-		if (event.target instanceof Node && !ref.current?.contains(event.target))
+		if (event.target instanceof Node && !menuRef.current?.contains(event.target))
 			onClose()
-	}, [onClose, ref]));
+	}, [onClose]));
 
 	return (
 		<MenuRender {...props} ref={saveRef} className={classNames("context-menu", side, {visible}, props.className)}>

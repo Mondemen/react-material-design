@@ -1,3 +1,3 @@
-export {default} from "./Menu";
-export {default as MenuGroup} from "./MenuGroup";
-export {default as MenuItem} from "./MenuItem";
+export { default, type MenuProps } from "./Menu";
+export { default as MenuGroup, type MenuGroupProps } from "./MenuGroup";
+export { default as MenuItem, type MenuItemProps } from "./MenuItem";

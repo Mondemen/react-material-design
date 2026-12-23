@@ -29,6 +29,10 @@ import reactLogo from './assets/react.svg';
 import Container from "../lib/layouts/Container";
 import Accordion from "../lib/layouts/Accordion";
 import Typography from "@components/Typography";
+import Switch from "@components/Switch";
+import Label from "@components/Label";
+import Checkbox from "@components/Checkbox";
+import Radio, { RadioGroup } from "@components/Radio";
 
 export default function App()
 {
@@ -41,6 +45,9 @@ export default function App()
 	{
 		// console.log("RESIZE DIV");
 	}, []));
+	// const [selectedButton, setSelectedBu	tton] = useState(false);
+	const [textValue, setTextValue] = useState("");
+	const [numberValue, setNumberValue] = useState(NaN);
 	const [value, setValue] = useState<(string | number)[]>([]);
 	const [selected, setSelected] = useState<string>();
 	const {saveRef} = useConcatElementRef(elem);
@@ -135,6 +142,44 @@ export default function App()
 						<Accordion title="Test 3" contentPadding>
 							Content 3
 						</Accordion>
+						<form>
+						<Container spacing={1.5} contentPadding>
+							<Button label={"Button"} /* selectable selected={selectedButton} onSelected={setSelectedButton} *//>
+							<Label label="TextField label" placement="start"><TextField required placeholder="test" shape="outlined" value={textValue} onValueChange={setTextValue}/></Label>
+							<Label label="NumberField label" placement="start"><NumberField shape="outlined" value={numberValue} onValueChange={setNumberValue}/></Label>
+							<Label label="Select label" placement="start"><Select
+								// shape="filled"
+								multiple
+								clearable
+								required
+							>
+								<Option value="test1"/>
+								<Option value="test2" label={!swap ? "Test 2" : "Swapped Test 2"}/>
+								<Option value="test3"/>
+								<Option value="test4"/>
+								<Option value="test5"/>
+							</Select></Label>
+							<Label label="Switch label"><Switch selected/></Label>
+							<Label label="Switch label 2"><Switch/></Label>
+							<Label label="Switch label 3"><Switch disabled selected/></Label>
+							<Label label="Checkbox label 3" placement="end"><Checkbox>
+								<Label label="Child 1" placement="end"><Checkbox/></Label>
+								<Label label="Checkbox label 3" placement="end"><Checkbox>
+									<Label label="Child 1.1" placement="end"><Checkbox/></Label>
+									<Label label="Child 1.2" placement="end"><Checkbox defaultChecked/></Label>
+									<Label label="Child 1.3" placement="end"><Checkbox disabled/></Label>
+								</Checkbox></Label>
+							</Checkbox></Label>
+							<Label label="Radio 1"><Radio id="test" name="test" value="test1" required/></Label>
+							<Label label="Radio 2"><Radio id="test" name="test" value="test2" required/></Label>
+							<RadioGroup label="Test" required name="radio-test">
+								<Label label="Radio test 1"><Radio value="test1"/></Label>
+								<Label label="Radio test 2"><Radio value="test2"/></Label>
+								<Label label="Radio test 3"><Radio value="test3" disabled/></Label>
+							</RadioGroup>
+							<Button label="Envoyer" type="submit"/>
+						</Container>
+						</form>
 			 			<Menu>
 			 				<MenuItem text={"Test 1"}/>
 			 				<MenuItem text={"Test 2"}>
@@ -472,11 +517,23 @@ export default function App()
 					<button type="submit">Envoyer</button>
 				</form>
 
-				<Slider stopIndicator/>
-				<Slider stopIndicator size="small"/>
-				<Slider stopIndicator size="medium"/>
-				<Slider stopIndicator size="large"/>
-				<Slider stopIndicator size="extra-large"/>
+				<Container contentPadding spacing={1}>
+					<Slider stopIndicator/>
+					<Slider stopIndicator size="small"/>
+					<Slider stopIndicator size="medium" disabled/>
+					<Slider stopIndicator size="large"/>
+					<Slider stopIndicator size="extra-large" disabled/>
+					<Slider type="centered" stopIndicator/>
+					<Slider type="centered" stopIndicator size="small"/>
+					<Slider type="centered" stopIndicator size="medium"/>
+					<Slider type="centered" stopIndicator size="large"/>
+					<Slider type="centered" stopIndicator size="extra-large"/>
+					<Slider type="range" stopIndicator/>
+					<Slider type="range" stopIndicator size="small"/>
+					<Slider type="range" stopIndicator size="medium"/>
+					<Slider type="range" stopIndicator size="large"/>
+					<Slider type="range" stopIndicator size="extra-large"/>
+				</Container>
 				<Dialog
 					fullscreen
 					buttonLabel="Enregistrer"
